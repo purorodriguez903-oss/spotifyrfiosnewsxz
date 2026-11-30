@@ -15,6 +15,13 @@ struct SettingsSheet: View {
                             .foregroundColor(.secondary)
                     }
                     HStack {
+                        Text("Tema Dark Neon")
+                        Spacer()
+                        Toggle("", isOn: $store.darkNeonTheme)
+                            .labelsHidden()
+                            .tint(Color(red: 0.92, green: 0.16, blue: 0.24))
+                    }
+                    HStack {
                         Text("Modo Background")
                         Spacer()
                         Toggle("", isOn: $store.backgroundModeEnabled)

@@ -32,6 +32,7 @@ final class DenzelStore: ObservableObject {
     @AppStorage("denzel_files_json") private var storedFilesJson: String = ""
     @AppStorage("denzel_route_path") var customRoutePath: String = "/Documents/DenzelXit/3105/"
     @AppStorage("denzel_bg_enabled") var backgroundModeEnabled: Bool = true
+    @AppStorage("denzel_dark_theme") var darkNeonTheme: Bool = true
     @AppStorage("denzel_sensi_general") var sensiGeneral: Double = 185
     @AppStorage("denzel_sensi_reddot") var sensiRedDot: Double = 178
     @AppStorage("denzel_dpi_level") var dpiTarget: Double = 120

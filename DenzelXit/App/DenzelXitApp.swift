@@ -19,7 +19,7 @@ struct DenzelXitApp: App {
                 }
             }
             .animation(.easeInOut(duration: 0.28), value: store.isAuthenticated)
-            .preferredColorScheme(.light)
+            .preferredColorScheme(store.darkNeonTheme ? .dark : .light)
             .onChange(of: scenePhase) { newPhase in
                 store.handleScenePhaseChange(newPhase)
             }
