@@ -3,706 +3,623 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DENZEL BOT iOS — Discord Admin Control (iPhone View)</title>
+  <title>DENZEL XIT — Discord Real iOS Admin View</title>
   <style>
     :root {
-      --bg-studio: #06070a;
-      --panel-studio: rgba(17, 19, 27, 0.94);
-      --border-studio: rgba(255, 255, 255, 0.08);
-      --ios-bg: #090a0f;
-      --ios-card: #131520;
-      --ios-subcard: #1b1e2d;
-      --ios-text: #f4f6fb;
-      --ios-sub: #8b90a0;
-      --ios-border: rgba(255, 255, 255, 0.08);
-      --ios-divider: rgba(255, 255, 255, 0.07);
-      --ios-green: #26d16e;
-      --ios-green-bg: rgba(38, 209, 110, 0.14);
-      --ios-accent: #eb293d;
-      --ios-blue: #4285ff;
-      --dock-bg: rgba(20, 22, 33, 0.86);
+      --bg: #080a10;
+      --card: #121521;
+      --sub: #1a1e2e;
+      --border: rgba(255,255,255,0.08);
+      --text: #f3f5f8;
+      --muted: #8b90a0;
+      --accent: #eb293d;
+      --blue: #3b82f6;
+      --green: #22c55e;
+      --orange: #f59e0b;
     }
-
-    body.phone-light {
-      --ios-bg: #f3f4f8;
-      --ios-card: #ffffff;
-      --ios-subcard: #eef0f6;
-      --ios-text: #111216;
-      --ios-sub: #747782;
-      --ios-border: rgba(0, 0, 0, 0.05);
-      --ios-divider: #efeff4;
-      --ios-green: #1db95c;
-      --ios-green-bg: #e7f9ee;
-      --ios-accent: #e02834;
-      --ios-blue: #2764f5;
-      --dock-bg: rgba(255, 255, 255, 0.88);
+    body.light {
+      --bg: #f3f4f7;
+      --card: #ffffff;
+      --sub: #eceef4;
+      --border: rgba(0,0,0,0.07);
+      --text: #14151a;
+      --muted: #6c7280;
     }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif; }
     body {
       margin: 0; min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(235, 41, 61, 0.18) 0%, transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(66, 133, 255, 0.16) 0%, transparent 48%),
-        var(--bg-studio);
-      color: #f4f5f9;
-      display: flex; align-items: center; justify-content: center;
-      padding: 20px; gap: 34px; flex-wrap: wrap;
+      background: radial-gradient(circle at top, #1b0b14 0%, #06070c 65%);
+      color: #f3f5f8;
+      display: flex; align-items: center; justify-content: center; gap: 24px; padding: 20px; flex-wrap: wrap;
     }
-
-    .studio-sidebar {
-      width: 332px; background: var(--panel-studio); backdrop-filter: blur(20px);
-      border: 1px solid var(--border-studio); border-radius: 24px; padding: 20px;
-      box-shadow: 0 28px 70px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 15px;
+    .side-panel {
+      width: 310px; background: rgba(16, 18, 28, 0.94);
+      border: 1px solid rgba(255,255,255,0.09); border-radius: 22px; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
     }
-    .studio-title { display: flex; align-items: center; gap: 12px; }
-    .studio-title img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; border: 1.5px solid rgba(235,41,61,0.65); }
-    .studio-title h1 { margin: 0; font-size: 16px; font-weight: 850; }
-    .studio-title p { margin: 2px 0 0; font-size: 12px; opacity: 0.68; }
-    .ctrl-group { display: flex; flex-direction: column; gap: 8px; }
-    .ctrl-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.58; }
-    .screen-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .studio-btn {
-      border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.045); color: inherit;
-      padding: 9px 10px; border-radius: 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    .side-panel h2 { margin: 0 0 6px; font-size: 16px; display:flex; align-items:center; gap:8px; }
+    .side-panel p { margin: 0 0 12px; font-size: 12px; color: #9aa0b2; line-height: 1.4; }
+    .ctrl-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px; color: #8b90a0; margin: 12px 0 6px; font-weight: 700; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      border: 0; border-radius: 11px; padding: 9px 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; background: #1e2334; color: #fff; transition: 0.15s;
     }
-    .studio-btn.active { background: linear-gradient(135deg, #eb293d, #a51323); color: #fff; border-color: transparent; }
-    .meta-box {
-      font-size: 12px; line-height: 1.5; padding: 13px; border-radius: 14px;
-      background: rgba(255,255,255,0.035); border: 1px solid var(--border-studio);
+    .btn:hover { transform: translateY(-1px); background: #272d44; }
+    .btn.red { background: #eb293d; }
+    .btn.blue { background: #2563eb; }
+    .input {
+      width: 100%; border: 1px solid var(--border); background: var(--sub); color: var(--text);
+      border-radius: 10px; padding: 9px 10px; font-size: 12px; outline: none; margin-bottom: 8px;
     }
-    .meta-box code { background: rgba(235,41,61,0.2); color: #ff7c88; padding: 1px 6px; border-radius: 6px; font-size: 11px; }
-
-    /* iPhone 16 Pro Chassis */
-    .iphone-stage { display: flex; align-items: center; justify-content: center; transition: transform 0.25s ease; }
-    .iphone-stage.zoom-85 { transform: scale(0.86); }
-    .iphone-chassis {
-      position: relative; width: 396px; height: 828px; border-radius: 58px; padding: 13px;
-      background: linear-gradient(155deg, #4f525c 0%, #16171c 42%, #2c2e35 100%);
-      box-shadow: 0 40px 90px rgba(0,0,0,0.78), inset 0 0 0 2px rgba(255,255,255,0.2);
+    .iphone-frame {
+      width: 392px; height: 816px; border-radius: 52px; padding: 12px;
+      background: linear-gradient(145deg, #272936, #11131a);
+      box-shadow: 0 30px 70px rgba(0,0,0,0.75), inset 0 0 0 2px rgba(255,255,255,0.12);
+      position: relative;
     }
-    .hw-btn { position: absolute; background: linear-gradient(180deg, #565963, #23252b); border-radius: 3px; }
-    .hw-action { left: -3px; top: 140px; width: 3px; height: 28px; }
-    .hw-volup  { left: -3px; top: 186px; width: 3px; height: 52px; }
-    .hw-voldn  { left: -3px; top: 252px; width: 3px; height: 52px; }
-    .hw-power  { right: -3px; top: 208px; width: 3px; height: 78px; }
-    .iphone-bezel { width: 100%; height: 100%; background: #000; border-radius: 46px; padding: 3px; overflow: hidden; }
     .iphone-screen {
-      position: relative; width: 100%; height: 100%; background: var(--ios-bg); color: var(--ios-text);
-      border-radius: 43px; overflow: hidden; display: flex; flex-direction: column;
+      width: 100%; height: 100%; border-radius: 42px; overflow: hidden;
+      background: var(--bg); color: var(--text); position: relative;
+      display: flex; flex-direction: column;
     }
-
-    .status-bar {
-      position: relative; height: 50px; padding: 13px 26px 0;
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 14px; font-weight: 700; z-index: 30; flex-shrink: 0;
+    .statusbar {
+      height: 44px; padding: 12px 24px 0; display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
     }
-    .dynamic-island {
-      position: absolute; left: 50%; top: 11px; transform: translateX(-50%);
-      width: 120px; height: 33px; background: #000; border-radius: 20px;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
-      border: 1px solid rgba(255,255,255,0.08);
+    .island {
+      width: 112px; height: 28px; background: #000; border-radius: 16px;
+      position: absolute; top: 9px; left: 50%; transform: translateX(-50%); z-index: 20;
     }
-    .island-dot { width: 9px; height: 9px; border-radius: 50%; background: #eb293d; box-shadow: 0 0 9px rgba(235,41,61,0.9); }
-    .island-cam { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2f5185 0%, #090d16 72%); }
-    .battery-pill { background: var(--ios-text); color: var(--ios-bg); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
-
-    .app-scroll { flex: 1; overflow-y: auto; padding: 4px 16px 104px; scrollbar-width: none; }
-    .app-scroll::-webkit-scrollbar { display: none; }
-
-    .nav-header { position: relative; height: 42px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
-    .nav-title { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
-    .pill-left {
-      position: absolute; left: 0; display: inline-flex; align-items: center; gap: 5px;
-      padding: 6px 11px; border-radius: 999px; background: var(--ios-card);
-      border: 1px solid var(--ios-border); font-size: 10.5px; font-weight: 750; color: var(--ios-text); cursor: pointer;
+    .content { flex: 1; overflow-y: auto; padding: 10px 14px 92px; scrollbar-width: none; }
+    .content::-webkit-scrollbar { display: none; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .header-title { font-size: 15px; font-weight: 900; letter-spacing: 0.3px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800;
+      padding: 5px 9px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); cursor: pointer;
     }
-    .btn-right {
-      position: absolute; right: 0; width: 36px; height: 36px; border-radius: 50%;
-      background: var(--ios-card); border: 1px solid var(--ios-border);
-      display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ios-text);
-    }
-    .btn-right.red { background: var(--ios-accent); border: none; color: #fff; font-size: 18px; font-weight: 700; }
-
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .card {
-      background: var(--ios-card); border-radius: 20px; border: 1px solid var(--ios-border);
-      box-shadow: 0 8px 22px rgba(0,0,0,0.16);
+      background: var(--card); border: 1px solid var(--border); border-radius: 17px; padding: 13px; margin-bottom: 12px;
     }
-    .hero-card {
-      padding: 15px; display: flex; align-items: center; gap: 13px; margin-bottom: 15px;
-      background: linear-gradient(135deg, rgba(235,41,61,0.14) 0%, var(--ios-card) 60%);
-      border-color: rgba(235,41,61,0.34);
+    .card h3 { margin: 0 0 8px; font-size: 13px; font-weight: 800; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 11px; cursor: pointer; }
+    .stat .t { font-size: 12.5px; font-weight: 800; margin-top: 6px; }
+    .stat .s { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 2px; border-bottom: 1px solid var(--border); font-size: 12px;
     }
-    .hero-logo { width: 52px; height: 52px; border-radius: 13px; object-fit: cover; border: 1.5px solid rgba(235,41,61,0.72); }
-
-    .ios-input {
-      width: 100%; border: 1px solid var(--ios-border); background: var(--ios-subcard);
-      color: var(--ios-text); border-radius: 11px; padding: 10px 12px; font-size: 13px; outline: none; font-family: inherit;
+    .row:last-child { border-bottom: 0; }
+    .cat-title { font-size: 10.5px; font-weight: 800; color: var(--muted); margin: 10px 4px 5px; letter-spacing: 0.6px; text-transform: uppercase; }
+    .badge {
+      font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; color: #fff; background: var(--accent);
     }
-    .btn-primary {
-      border: none; background: linear-gradient(135deg, #eb293d, #a51323); color: #fff;
-      font-size: 13px; font-weight: 750; padding: 11px 14px; border-radius: 12px; cursor: pointer; width: 100%;
+    .badge.green { background: var(--green); }
+    .badge.blue { background: var(--blue); }
+    .badge.orange { background: var(--orange); }
+    .tabbar {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px 6px;
+      background: rgba(18, 21, 33, 0.88); backdrop-filter: blur(18px);
+      border: 1px solid rgba(235, 41, 61, 0.30); border-radius: 999px; z-index: 30;
     }
-    .btn-blue {
-      border: none; background: var(--ios-blue); color: #fff;
-      font-size: 12px; font-weight: 750; padding: 9px 12px; border-radius: 10px; cursor: pointer;
+    body.light .tabbar { background: rgba(255,255,255,0.88); border-color: rgba(0,0,0,0.08); }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted); border-radius: 999px;
+      padding: 6px 2px; font-size: 9.5px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
-    .btn-sub {
-      border: none; background: var(--ios-subcard); color: var(--ios-text);
-      font-size: 12px; font-weight: 700; padding: 9px 12px; border-radius: 10px; cursor: pointer;
+    .tab-btn.active { color: var(--accent); background: rgba(235, 41, 61, 0.14); }
+    .toast {
+      position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 50;
+      background: rgba(235,41,61,0.95); color: #fff; font-size: 11.5px; font-weight: 700;
+      padding: 7px 14px; border-radius: 999px; display: none; white-space: nowrap;
     }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 16px; }
-    .stat-card { padding: 14px; display: flex; flex-direction: column; gap: 11px; text-align: left; cursor: pointer; }
-    .icon-box { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-
-    .list-group { overflow: hidden; margin-bottom: 16px; }
-    .list-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; }
-    .list-divider { height: 1px; background: var(--ios-divider); margin-left: 42px; }
-
-    .bottom-fade {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 96px;
-      background: linear-gradient(to top, var(--ios-bg) 48%, transparent 100%); pointer-events: none; z-index: 20;
+    .modal {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.68); z-index: 40;
+      display: none; align-items: flex-end;
     }
-    .bottom-dock {
-      position: absolute; left: 16px; right: 16px; bottom: 20px; height: 58px; border-radius: 999px;
-      background: var(--dock-bg); backdrop-filter: blur(20px); border: 1px solid rgba(235,41,61,0.28);
-      display: flex; padding: 5px 7px; gap: 3px; z-index: 25;
+    .modal.open { display: flex; }
+    .sheet {
+      width: 100%; max-height: 82%; overflow-y: auto; background: var(--card); color: var(--text);
+      border-radius: 26px 26px 0 0; padding: 16px; border-top: 1px solid var(--border);
     }
-    .dock-item {
-      flex: 1; border: none; background: transparent; border-radius: 999px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; cursor: pointer; color: var(--ios-sub); font-size: 9.8px; font-weight: 600;
-    }
-    .dock-item.active { background: rgba(235,41,61,0.16); color: #ff4759; font-weight: 750; }
-    .home-indicator {
-      position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%);
-      width: 128px; height: 4.5px; border-radius: 99px; background: rgba(140,145,160,0.35); z-index: 40;
-    }
-    .toast-ios {
-      position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
-      background: linear-gradient(135deg, #eb293d, #b01828); color: #fff; font-size: 12px; font-weight: 700;
-      padding: 8px 15px; border-radius: 999px; z-index: 60; display: none; white-space: nowrap;
-    }
-    .toast-ios.show { display: block; }
-    .modal-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.52); z-index: 55; display: none; align-items: flex-end; }
-    .modal-bg.open { display: flex; }
-    .modal-sheet {
-      width: 100%; max-height: 78%; overflow-y: auto; background: var(--ios-bg);
-      border-radius: 26px 26px 0 0; padding: 16px 16px 32px; border-top: 1px solid var(--ios-border);
-    }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #262b3d; }
+    .msg-box { background: var(--sub); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 11.5px; }
   </style>
 </head>
 <body>
-  <aside class="studio-sidebar">
-    <div class="studio-title">
-      <img src="DenzelLogo.png" alt="DENZEL BOT" />
-      <div>
-        <h1>DENZEL BOT • iPhone View</h1>
-        <p>Control Total de Discord Server</p>
+  <div class="side-panel">
+    <h2>📱 DENZEL XIT — iPhone View Real</h2>
+    <p>Control 100% real de Discord conectado al bot. Usa <code>/panel_url</code> en tu Discord si necesitas la URL pública de Railway.</p>
+    <div class="ctrl-label">Ir directo a pestaña</div>
+    <div class="btn-grid">
+      <button class="btn red" onclick="switchTab(0)">Inicio + Link</button>
+      <button class="btn" onclick="switchTab(1)">Roles & Colores</button>
+      <button class="btn" onclick="switchTab(2)">Miembros & Mod</button>
+      <button class="btn" onclick="switchTab(3)">Canales & Chat</button>
+      <button class="btn blue" onclick="switchTab(4)">Lives (1552827...)</button>
+      <button class="btn" onclick="toggleTheme()">Modo Claro/Oscuro</button>
+    </div>
+    <div class="ctrl-label">Credenciales de la app</div>
+    <p>Usuario: <code>denzel negro</code><br>Password: <code>anal</code><br>Secret: <code>denzel_panel_v7_key</code></p>
+    <div class="ctrl-label">Canales fijos integrados</div>
+    <p>📡 Lives: <code>1552827664136540211</code><br>🔗 Link Perma: <code>1521338694441631855</code></p>
+  </div>
+
+  <div class="iphone-frame">
+    <div class="island"></div>
+    <div class="iphone-screen">
+      <div class="statusbar"><span>11:25</span><span>5G 🔋</span></div>
+      <div class="toast" id="toast"></div>
+      <div class="content" id="app-content"></div>
+
+      <div class="tabbar" id="tabbar" style="display:none;">
+        <button class="tab-btn active" onclick="switchTab(0)"><span>🏠</span><span>Inicio</span></button>
+        <button class="tab-btn" onclick="switchTab(1)"><span>🏷️</span><span>Roles</span></button>
+        <button class="tab-btn" onclick="switchTab(2)"><span>👥</span><span>Miembros</span></button>
+        <button class="tab-btn" onclick="switchTab(3)"><span>#️⃣</span><span>Canales</span></button>
+        <button class="tab-btn" onclick="switchTab(4)"><span>📡</span><span>Lives</span></button>
       </div>
-    </div>
 
-    <div class="ctrl-group">
-      <span class="ctrl-label">Pantallas de la app</span>
-      <div class="screen-pills">
-        <button class="studio-btn" id="btn-nav-login" onclick="goScreen('login')">Login</button>
-        <button class="studio-btn active" id="btn-nav-inicio" onclick="goScreen('inicio')">Inicio</button>
-        <button class="studio-btn" id="btn-nav-roles" onclick="goScreen('roles')">Roles</button>
-        <button class="studio-btn" id="btn-nav-miembros" onclick="goScreen('miembros')">Miembros</button>
-        <button class="studio-btn" id="btn-nav-canales" onclick="goScreen('canales')" style="grid-column: span 2;">Canales &amp; Mensajes</button>
-      </div>
-    </div>
-
-    <div class="ctrl-group">
-      <span class="ctrl-label">Conexión Real / Tema</span>
-      <div class="screen-pills">
-        <button class="studio-btn active" id="btn-phone-theme" onclick="togglePhoneTheme()">Tema: Dark Neon</button>
-        <button class="studio-btn" onclick="syncDiscord(true)">Conectar Bot Vivo</button>
-        <button class="studio-btn" onclick="toggleZoom()">Zoom 85 / 100%</button>
-        <button class="studio-btn" onclick="loadDemoData()">Cargar Demo Local</button>
-      </div>
-    </div>
-
-    <div class="meta-box">
-      <strong>Login precargado:</strong> <code>denzel negro</code> / <code>anal</code><br/>
-      <strong>Clave API Bot:</strong> <code>denzel_panel_v7_key</code><br/><br/>
-      Pon la URL de Railway de <strong>DenzerBotDiscord</strong> dentro del iPhone para crear/borrar roles, asignar permisos, moderar usuarios, enviar anuncios o hacer Lockdown real.
-    </div>
-  </aside>
-
-  <div class="iphone-stage" id="iphone-stage">
-    <div class="iphone-chassis">
-      <div class="hw-btn hw-action"></div>
-      <div class="hw-btn hw-volup"></div>
-      <div class="hw-btn hw-voldn"></div>
-      <div class="hw-btn hw-power"></div>
-
-      <div class="iphone-bezel">
-        <div class="iphone-screen">
-          <div class="status-bar">
-            <span>4:56</span>
-            <div class="dynamic-island"><div class="island-dot"></div><div class="island-cam"></div></div>
-            <div style="display:flex;align-items:center;gap:6px;"><span class="battery-pill">55</span></div>
-          </div>
-
-          <div class="toast-ios" id="ios-toast"></div>
-          <div class="app-scroll" id="app-scroll"></div>
-          <div class="bottom-fade" id="bottom-fade"></div>
-
-          <div class="bottom-dock" id="bottom-dock">
-            <button class="dock-item active" id="dock-inicio" onclick="goScreen('inicio')"><span>Inicio</span></button>
-            <button class="dock-item" id="dock-roles" onclick="goScreen('roles')"><span>Roles</span></button>
-            <button class="dock-item" id="dock-miembros" onclick="goScreen('miembros')"><span>Miembros</span></button>
-            <button class="dock-item" id="dock-canales" onclick="goScreen('canales')"><span>Canales</span></button>
-          </div>
-
-          <div class="modal-bg" id="sheet-modal" onclick="if(event.target===this) closeSheet()">
-            <div class="modal-sheet" id="sheet-body"></div>
-          </div>
-
-          <div class="home-indicator"></div>
-        </div>
+      <div class="modal" id="modal">
+        <div class="sheet" id="modal-sheet"></div>
       </div>
     </div>
   </div>
 
   <script>
     const state = {
-      screen: 'inicio',
-      darkNeon: true,
-      botUrl: 'https://denzeracitvarbotsnewxd33-production.up.railway.app',
-      secret: 'denzel_panel_v7_key',
+      authed: true,
+      tab: 0,
       connected: false,
-      lockdown: false,
+      error: '',
+      baseUrl: localStorage.getItem('denzel_url') || 'https://denzeracitvarbotsnewxd33-production.up.railway.app',
+      secret: localStorage.getItem('denzel_secret') || 'denzel_panel_v7_key',
+      guild: null,
+      categories: [],
+      roles: [],
+      channels: [],
+      members: [],
+      bans: [],
+      lives: [],
+      livesChannelId: '1552827664136540211',
+      livesChannelName: 'lives',
+      linkChannelId: '1521338694441631855',
+      linkChannelName: 'link-servidor',
+      permanentInviteUrl: 'https://discord.gg/2NTFjRqemq',
+      latency: 0,
+      uptime: '--',
       botName: 'DenzerBot',
-      uptime: 'Demo',
-      latency: 42,
-      guildName: 'DENZEL XT OFICIAL',
-      memberCount: 245,
-      onlineCount: 68,
-      search: '',
-      roles: [
-        { id: '1', name: 'Owner', color: '#EB293D', is_admin: true, member_count: 1 },
-        { id: '2', name: 'Staff / Admin', color: '#4285FF', is_admin: true, member_count: 4 },
-        { id: '3', name: 'Clientes VIP', color: '#26D16E', is_admin: false, member_count: 48 },
-        { id: '4', name: 'Miembro', color: '#8B90A0', is_admin: false, member_count: 192 }
-      ],
-      channels: [
-        { id: '10', name: 'anuncios', type: 'text', category: 'INFO', slowmode: 0, locked: false },
-        { id: '11', name: 'chat-general', type: 'text', category: 'COMUNIDAD', slowmode: 5, locked: false },
-        { id: '12', name: 'soporte-tickets', type: 'text', category: 'SOPORTE', slowmode: 0, locked: false },
-        { id: '13', name: 'Sala Staff 24/7', type: 'voice', category: 'VOZ', slowmode: 0, locked: false }
-      ],
-      members: [
-        { id: '100', display_name: 'Denzel', name: 'denzelxt', status: 'online', top_role: 'Owner', role_ids: ['1','2'], bot: false, timed_out: false },
-        { id: '101', display_name: 'RafaModz', name: 'rafamodzyt', status: 'online', top_role: 'Staff / Admin', role_ids: ['2'], bot: false, timed_out: false },
-        { id: '102', display_name: 'ClientePro', name: 'cliente01', status: 'idle', top_role: 'Clientes VIP', role_ids: ['3'], bot: false, timed_out: false }
-      ]
+      memberFilter: 'all',
+      search: ''
     };
 
-    function showToast(msg) {
-      const t = document.getElementById('ios-toast');
-      t.textContent = msg; t.classList.add('show');
-      clearTimeout(window.__tm); window.__tm = setTimeout(() => t.classList.remove('show'), 2200);
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.style.display = 'none', 2600);
     }
 
-    function goScreen(scr) {
-      state.screen = scr;
-      ['login', 'inicio', 'roles', 'miembros', 'canales'].forEach(id => {
-        const b = document.getElementById('btn-nav-' + id); if (b) b.classList.toggle('active', id === scr);
-      });
-      ['inicio', 'roles', 'miembros', 'canales'].forEach(id => {
-        const d = document.getElementById('dock-' + id); if (d) d.classList.toggle('active', id === scr);
-      });
-      document.getElementById('bottom-dock').style.display = (scr === 'login') ? 'none' : 'flex';
-      document.getElementById('bottom-fade').style.display = (scr === 'login') ? 'none' : 'block';
-      document.getElementById('app-scroll').scrollTop = 0;
-      render();
+    function toggleTheme() {
+      document.body.classList.toggle('light');
     }
 
-    function togglePhoneTheme() {
-      state.darkNeon = !state.darkNeon;
-      document.body.classList.toggle('phone-light', !state.darkNeon);
-      document.getElementById('btn-phone-theme').textContent = state.darkNeon ? 'Tema: Dark Neon' : 'Tema: Light iOS';
-      render();
+    function apiUrl(path) {
+      let b = (state.baseUrl || '').trim().replace(/\/+$/, '');
+      if (b && !/^https?:\/\//i.test(b)) b = 'https://' + b;
+      return b + path;
     }
 
-    function toggleZoom() { document.getElementById('iphone-stage').classList.toggle('zoom-85'); }
-
-    function loadDemoData() {
-      state.connected = false;
-      state.guildName = 'DENZEL XT OFICIAL';
-      render();
-      showToast('Modo Preview cargado');
+    async function apiGet(path) {
+      const r = await fetch(apiUrl(path), { headers: { 'X-Panel-Secret': state.secret } });
+      return r.json();
     }
 
-    async function syncDiscord(showErrors) {
-      const base = state.botUrl.replace(/\/+$/, '');
+    async function apiPost(path, body, okMsg) {
       try {
-        const res = await fetch(base + '/api/mobile/overview', {
-          headers: { 'X-Panel-Secret': state.secret }
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          state.connected = true;
-          state.botName = data.bot_name || 'DenzerBot';
-          state.uptime = data.uptime || '--';
-          state.latency = data.latency_ms || 0;
-          state.guildName = data.guild?.name || 'Servidor';
-          state.memberCount = data.guild?.member_count || 0;
-          state.onlineCount = data.guild?.online_count || 0;
-          state.roles = data.roles || [];
-          state.channels = data.channels || [];
-          state.members = data.members || [];
-          render();
-          showToast('Sincronizado con ' + state.guildName);
-        } else if (showErrors) {
-          showToast('Error: ' + (data.error || res.status));
-        }
-      } catch (e) {
-        if (showErrors) showToast('Sin conexión al Bot (revisa URL)');
-      }
-    }
-
-    async function apiPost(path, payload, okMsg) {
-      if (!state.connected) {
-        showToast(okMsg + ' (Preview)');
-        return true;
-      }
-      const base = state.botUrl.replace(/\/+$/, '');
-      try {
-        const res = await fetch(base + path, {
+        const r = await fetch(apiUrl(path), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Panel-Secret': state.secret },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(body || {})
         });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          showToast(okMsg);
-          await syncDiscord(false);
-          return true;
+        const j = await r.json();
+        if (j.ok) {
+          if (okMsg) toast(okMsg);
+          await syncOverview(true);
+          return j;
         }
-        showToast('Error: ' + (data.error || res.status));
+        toast('Error: ' + (j.error || r.status));
       } catch (e) {
-        showToast('Error de red');
+        toast('Error red: ' + e.message);
       }
-      return false;
+      return null;
     }
 
-    function openSheet(html) {
-      document.getElementById('sheet-body').innerHTML = html;
-      document.getElementById('sheet-modal').classList.add('open');
-    }
-    function closeSheet() { document.getElementById('sheet-modal').classList.remove('open'); }
-
-    function header(title, rightHtml) {
-      return `
-        <div class="nav-header">
-          <button class="pill-left" onclick="syncDiscord(true)">
-            <span style="width:6.5px;height:6.5px;border-radius:50%;background:${state.connected ? '#26d16e' : '#eb293d'};"></span>
-            <span>${state.connected ? 'ONLINE' : 'DEMO'}</span>
-          </button>
-          <div class="nav-title">${title}</div>
-          ${rightHtml || `<button class="btn-right" onclick="openSettingsSheet()">⚙</button>`}
-        </div>
-      `;
-    }
-
-    function openSettingsSheet() {
-      openSheet(`
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong>Ajustes Bot Discord</strong>
-          <button onclick="closeSheet()" style="border:none;background:none;color:var(--ios-blue);font-weight:700;cursor:pointer;">Listo</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <input class="ios-input" value="${state.botUrl}" oninput="state.botUrl=this.value" placeholder="URL Railway" />
-          <input class="ios-input" value="${state.secret}" oninput="state.secret=this.value" placeholder="X-Panel-Secret" />
-          <button class="btn-primary" onclick="closeSheet(); syncDiscord(true);">Conectar y Sincronizar</button>
-          <button class="btn-sub" onclick="togglePhoneTheme(); closeSheet();">Cambiar Tema Dark / Light</button>
-          <button class="btn-sub" style="color:#eb293d;" onclick="closeSheet(); goScreen('login');">Cerrar sesión</button>
-        </div>
-      `);
-    }
-
-    function openCreateRoleSheet() {
-      openSheet(`
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong>Crear Nuevo Rol</strong>
-          <button onclick="closeSheet()" style="border:none;background:none;color:var(--ios-blue);font-weight:700;cursor:pointer;">Cerrar</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <input id="r-name" class="ios-input" placeholder="Nombre del rol (ej. VIP Ultra)" />
-          <input id="r-col" class="ios-input" value="#EB293D" placeholder="#Hex Color" />
-          <select id="r-preset" class="ios-input">
-            <option value="member">Permisos: Miembro Normal</option>
-            <option value="vip">Permisos: VIP / Cliente</option>
-            <option value="mod">Permisos: Moderador</option>
-            <option value="admin">Permisos: Administrador</option>
-          </select>
-          <button class="btn-primary" onclick="
-            const nm=document.getElementById('r-name').value||'Nuevo Rol';
-            const cl=document.getElementById('r-col').value||'#EB293D';
-            const pr=document.getElementById('r-preset').value;
-            if(!state.connected) state.roles.unshift({id:String(Date.now()),name:nm,color:cl,is_admin:pr==='admin',member_count:0});
-            closeSheet(); apiPost('/api/mobile/roles/create',{name:nm,color:cl,preset:pr},'Rol creado: '+nm); render();
-          ">Crear Rol en Discord</button>
-        </div>
-      `);
+    async function syncOverview(silent = false) {
+      localStorage.setItem('denzel_url', state.baseUrl);
+      localStorage.setItem('denzel_secret', state.secret);
+      try {
+        const j = await apiGet('/api/mobile/overview');
+        if (j.ok) {
+          state.connected = true;
+          state.error = '';
+          state.guild = j.guild;
+          state.categories = j.categories || [];
+          state.roles = j.roles || [];
+          state.channels = j.channels || [];
+          state.members = j.members || [];
+          state.lives = j.live_streamers || [];
+          state.livesChannelId = j.lives_channel_id || state.livesChannelId;
+          state.livesChannelName = j.lives_channel_name || state.livesChannelName;
+          state.linkChannelId = j.link_channel_id || state.linkChannelId;
+          state.linkChannelName = j.link_channel_name || state.linkChannelName;
+          state.permanentInviteUrl = j.permanent_invite_url || state.permanentInviteUrl;
+          state.latency = j.latency_ms || 0;
+          state.uptime = j.uptime || '--';
+          state.botName = j.bot_name || 'DenzerBot';
+          if (!silent) toast('Conectado 100% real a ' + j.guild.name);
+        } else {
+          state.connected = false;
+          state.error = j.error || 'Error de autenticación';
+        }
+      } catch (e) {
+        state.connected = false;
+        state.error = 'Sin conexión (verifica tu URL Railway o usa Local 8080)';
+      }
+      render();
     }
 
-    function openRoleEditSheet(id) {
-      const r = state.roles.find(x => x.id === id); if (!r) return;
-      openSheet(`
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong>Editar Rol: ${r.name}</strong>
-          <button onclick="closeSheet()" style="border:none;background:none;color:var(--ios-blue);font-weight:700;cursor:pointer;">Cerrar</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <input id="er-name" class="ios-input" value="${r.name}" />
-          <input id="er-col" class="ios-input" value="${r.color}" />
-          <button class="btn-blue" onclick="
-            r.name=document.getElementById('er-name').value; r.color=document.getElementById('er-col').value;
-            closeSheet(); apiPost('/api/mobile/roles/edit',{role_id:r.id,name:r.name,color:r.color},'Rol actualizado'); render();
-          ">Guardar Cambios</button>
-          <button class="btn-sub" style="color:#eb293d;" onclick="
-            state.roles=state.roles.filter(x=>x.id!==r.id);
-            closeSheet(); apiPost('/api/mobile/roles/delete',{role_id:r.id},'Rol eliminado'); render();
-          ">Eliminar Rol</button>
-        </div>
-      `);
+    function switchTab(idx) {
+      state.tab = idx;
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      render();
     }
 
-    function openMemberSheet(id) {
-      const m = state.members.find(x => x.id === id); if (!m) return;
-      openSheet(`
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong>${m.display_name} (@${m.name})</strong>
-          <button onclick="closeSheet()" style="border:none;background:none;color:var(--ios-blue);font-weight:700;cursor:pointer;">Cerrar</button>
-        </div>
-        <div style="font-size:12px;color:var(--ios-sub);margin-bottom:8px;">Asignar / Quitar Roles</div>
-        <div class="card list-group" style="margin-bottom:12px;">
-          ${state.roles.map(r => {
-            const has = m.role_ids.includes(r.id);
-            return `
-              <div class="list-row" style="padding:10px 12px;" onclick="
-                if(${has}) m.role_ids=m.role_ids.filter(x=>x!=='${r.id}'); else m.role_ids.push('${r.id}');
-                apiPost('/api/mobile/members/role',{member_id:'${m.id}',role_id:'${r.id}',action:'${has ? 'remove' : 'add'}'},'Rol ${has ? 'quitado' : 'asignado'}');
-                openMemberSheet('${m.id}');
-              ">
-                <span style="width:10px;height:10px;border-radius:50%;background:${r.color};"></span>
-                <span style="font-size:13.5px;font-weight:650;">${r.name}</span>
-                <span style="margin-left:auto;color:${has ? 'var(--ios-green)' : 'var(--ios-sub)'};font-weight:700;">${has ? '✓ Tiene' : '+ Dar'}</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <input id="m-nick" class="ios-input" value="${m.display_name}" placeholder="Nuevo apodo..." />
-          <button class="btn-blue" onclick="
-            m.display_name=document.getElementById('m-nick').value;
-            closeSheet(); apiPost('/api/mobile/members/action',{member_id:'${m.id}',action:'nick',nick:m.display_name},'Apodo cambiado'); render();
-          ">Apodo</button>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="btn-sub" onclick="closeSheet(); apiPost('/api/mobile/members/action',{member_id:'${m.id}',action:'timeout',minutes:10},'Timeout 10m aplicado');">Mute 10m</button>
-          <button class="btn-sub" style="color:#f5a623;" onclick="closeSheet(); apiPost('/api/mobile/members/action',{member_id:'${m.id}',action:'kick'},'Expulsado (Kick)');">Kick</button>
-          <button class="btn-sub" style="color:#eb293d;grid-column:span 2;" onclick="closeSheet(); apiPost('/api/mobile/members/action',{member_id:'${m.id}',action:'ban'},'Baneado permanente');">Banear Miembro</button>
-        </div>
-      `);
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
     }
 
-    function openChannelSheet(id) {
-      const ch = state.channels.find(x => x.id === id); if (!ch) return;
-      openSheet(`
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong>#${ch.name}</strong>
-          <button onclick="closeSheet()" style="border:none;background:none;color:var(--ios-blue);font-weight:700;cursor:pointer;">Cerrar</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <input id="mc-title" class="ios-input" value="Anuncio DENZEL XIT" />
-          <input id="mc-body" class="ios-input" placeholder="Escribe un mensaje o anuncio..." />
-          <button class="btn-primary" onclick="
-            const b=document.getElementById('mc-body').value; if(!b)return;
-            closeSheet(); apiPost('/api/mobile/messages/send',{channel_id:'${ch.id}',title:document.getElementById('mc-title').value,content:b},'Mensaje enviado a #${ch.name}');
-          ">Enviar Anuncio</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button class="btn-sub" onclick="
-              ch.locked=!ch.locked; closeSheet();
-              apiPost('/api/mobile/channels/edit',{channel_id:'${ch.id}',locked:ch.locked},ch.locked?'Canal bloqueado':'Canal abierto'); render();
-            ">${ch.locked ? '🔓 Desbloquear' : '🔒 Bloquear'}</button>
-            <button class="btn-sub" onclick="closeSheet(); apiPost('/api/mobile/messages/purge',{channel_id:'${ch.id}',limit:20},'20 mensajes borrados');">🧹 Purge 20</button>
-          </div>
-          <button class="btn-sub" style="color:#eb293d;" onclick="
-            state.channels=state.channels.filter(x=>x.id!=='${ch.id}');
-            closeSheet(); apiPost('/api/mobile/channels/delete',{channel_id:'${ch.id}'},'Canal eliminado'); render();
-          ">Eliminar Canal</button>
-        </div>
-      `);
+    function openModal(html) {
+      document.getElementById('modal-sheet').innerHTML = html;
+      document.getElementById('modal').classList.add('open');
     }
 
-    function openCreateChannelSheet() {
-      openSheet(`
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong>Crear Canal</strong>
-          <button onclick="closeSheet()" style="border:none;background:none;color:var(--ios-blue);font-weight:700;cursor:pointer;">Cerrar</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <input id="nc-name" class="ios-input" placeholder="nombre-del-canal" />
-          <select id="nc-type" class="ios-input">
-            <option value="text">Canal de Texto</option>
-            <option value="voice">Canal de Voz</option>
-            <option value="category">Categoría</option>
-          </select>
-          <button class="btn-primary" onclick="
-            const nm=document.getElementById('nc-name').value||'nuevo-canal';
-            const tp=document.getElementById('nc-type').value;
-            if(!state.connected) state.channels.unshift({id:String(Date.now()),name:nm,type:tp,category:'',slowmode:0,locked:false});
-            closeSheet(); apiPost('/api/mobile/channels/create',{name:nm,type:tp},'Canal creado: '+nm); render();
-          ">Crear Canal</button>
-        </div>
-      `);
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
     function render() {
-      const el = document.getElementById('app-scroll');
-      if (state.screen === 'login') {
+      const el = document.getElementById('app-content');
+      const bar = document.getElementById('tabbar');
+      if (!state.authed) {
+        bar.style.display = 'none';
         el.innerHTML = `
-          <div style="padding:22px 2px;display:flex;flex-direction:column;gap:16px;align-items:center;">
-            <img src="DenzelLogo.png" style="width:80px;height:80px;border-radius:20px;border:1.5px solid #eb293d;margin-top:10px;" />
-            <h1 style="margin:0;font-size:24px;font-weight:900;">DENZEL XIT</h1>
-            <div class="card" style="width:100%;padding:18px;display:flex;flex-direction:column;gap:12px;">
-              <strong style="font-size:16px;">Discord Bot Controller iOS</strong>
-              <input id="lu" class="ios-input" value="denzel negro" />
-              <input id="lp" class="ios-input" type="password" value="anal" />
-              <button class="btn-primary" onclick="
-                if(document.getElementById('lu').value.trim().toLowerCase()==='denzel negro'&&document.getElementById('lp').value==='anal'){goScreen('inicio');showToast('Conectado');}
-                else showToast('Credenciales incorrectas');
-              ">ENTRAR AL PANEL →</button>
+          <div style="padding-top:42px; text-align:center;">
+            <div style="font-size:38px; margin-bottom:10px;">🤖</div>
+            <h2 style="margin:0 0 6px;">DENZEL XIT</h2>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Control 100% Real del Bot & Servidor de Discord</p>
+            <div class="card" style="text-align:left;">
+              <input class="input" id="lu" value="denzel negro" placeholder="Usuario">
+              <input class="input" id="lp" type="password" value="anal" placeholder="Contraseña">
+              <button class="btn red" style="width:100%;" onclick="if(document.getElementById('lu').value.trim()==='denzel negro'&&document.getElementById('lp').value==='anal'){state.authed=true;syncOverview();}else{toast('Credenciales incorrectas')}">Entrar al Panel</button>
             </div>
-          </div>
-        `;
+          </div>`;
         return;
       }
+      bar.style.display = 'grid';
 
-      if (state.screen === 'inicio') {
-        el.innerHTML = `
-          ${header('DENZEL BOT')}
-          <div class="card hero-card">
-            <img class="hero-logo" src="DenzelLogo.png" />
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:17px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${state.guildName}</div>
-              <div style="font-size:12px;color:var(--ios-sub);">${state.botName} • ${state.latency}ms • Up ${state.uptime}</div>
-            </div>
-          </div>
-
-          <div class="card" style="padding:14px;margin-bottom:15px;display:flex;flex-direction:column;gap:9px;">
-            <strong style="font-size:13px;">URL Railway / Host del Bot</strong>
-            <input class="ios-input" value="${state.botUrl}" oninput="state.botUrl=this.value" style="font-family:monospace;font-size:11.5px;" />
-            <div style="display:flex;gap:8px;">
-              <button class="btn-primary" onclick="syncDiscord(true)">Conectar / Sincronizar</button>
-              <button class="btn-sub" onclick="state.botUrl='http://127.0.0.1:8080';syncDiscord(true);">Local</button>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card stat-card" onclick="goScreen('roles')">
-              <div class="icon-box" style="background:rgba(235,41,61,0.16);color:#eb293d;font-weight:800;">@</div>
-              <div><div style="font-size:15px;font-weight:800;">Roles</div><div style="font-size:11.5px;color:var(--ios-sub);">${state.roles.length} en servidor</div></div>
-            </div>
-            <div class="card stat-card" onclick="goScreen('miembros')">
-              <div class="icon-box" style="background:rgba(66,133,255,0.16);color:#4285ff;font-weight:800;">👥</div>
-              <div><div style="font-size:15px;font-weight:800;">Miembros</div><div style="font-size:11.5px;color:var(--ios-sub);">${state.onlineCount} online / ${state.memberCount}</div></div>
-            </div>
-            <div class="card stat-card" onclick="goScreen('canales')">
-              <div class="icon-box" style="background:rgba(38,209,110,0.16);color:#26d16e;font-weight:800;">#</div>
-              <div><div style="font-size:15px;font-weight:800;">Canales</div><div style="font-size:11.5px;color:var(--ios-sub);">${state.channels.length} creados</div></div>
-            </div>
-            <div class="card stat-card" onclick="state.lockdown=!state.lockdown;apiPost('/api/mobile/server/edit',{action:'lockdown',locked:state.lockdown},state.lockdown?'Lockdown Activado':'Lockdown Desactivado');render();">
-              <div class="icon-box" style="background:rgba(199,112,255,0.16);color:#c770ff;font-weight:800;">🛡</div>
-              <div><div style="font-size:15px;font-weight:800;">Lockdown</div><div style="font-size:11.5px;color:${state.lockdown ? '#eb293d' : 'var(--ios-sub)'};">${state.lockdown ? 'Cerrado 🔒' : 'Normal'}</div></div>
-            </div>
-          </div>
-
-          <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
-            <strong style="font-size:14px;">Control Global del Servidor</strong>
-            <div style="display:flex;gap:8px;">
-              <input id="srv-rn" class="ios-input" placeholder="Nuevo nombre del servidor..." />
-              <button class="btn-blue" onclick="
-                const n=document.getElementById('srv-rn').value; if(!n)return;
-                state.guildName=n; apiPost('/api/mobile/server/edit',{action:'rename',name:n},'Servidor renombrado'); render();
-              ">Renombrar</button>
-            </div>
-            <button class="btn-sub" onclick="apiPost('/api/mobile/server/edit',{action:'refresh_panels'},'Paneles de Tickets y Anuncios actualizados');">Actualizar Paneles del Bot</button>
-          </div>
-        `;
-        return;
-      }
-
-      if (state.screen === 'roles') {
-        el.innerHTML = `
-          ${header('ROLES', `<button class="btn-right red" onclick="openCreateRoleSheet()">+</button>`)}
-          <div class="card list-group">
-            ${state.roles.map((r, i) => `
-              <div class="list-row" onclick="openRoleEditSheet('${r.id}')">
-                <span style="width:13px;height:13px;border-radius:50%;background:${r.color};flex-shrink:0;"></span>
-                <div style="flex:1;">
-                  <div style="font-size:14.5px;font-weight:750;">${r.name} ${r.is_admin ? '<span style="background:#eb293d;color:#fff;font-size:9px;padding:2px 6px;border-radius:99px;">ADMIN</span>' : ''}</div>
-                  <div style="font-size:11.5px;color:var(--ios-sub);">${r.member_count} miembros • ${r.color}</div>
-                </div>
-                <span style="color:var(--ios-sub);">›</span>
-              </div>
-              ${i < state.roles.length - 1 ? '<div class="list-divider"></div>' : ''}
-            `).join('')}
-          </div>
-        `;
-        return;
-      }
-
-      if (state.screen === 'miembros') {
-        const list = state.members.filter(m => !state.search || m.display_name.toLowerCase().includes(state.search.toLowerCase()));
-        el.innerHTML = `
-          ${header('MIEMBROS')}
-          <input class="ios-input" style="margin-bottom:12px;" placeholder="Buscar miembro..." value="${state.search}" oninput="state.search=this.value;render();" />
-          <div class="card list-group">
-            ${list.map((m, i) => `
-              <div class="list-row" onclick="openMemberSheet('${m.id}')">
-                <span style="width:10px;height:10px;border-radius:50%;background:${m.status==='online'?'#26d16e':(m.status==='idle'?'orange':'gray')};"></span>
-                <div style="flex:1;">
-                  <div style="font-size:14.5px;font-weight:750;">${m.display_name}</div>
-                  <div style="font-size:11.5px;color:var(--ios-sub);">@${m.name} • ${m.top_role}</div>
-                </div>
-                <span style="color:var(--ios-sub);font-size:12px;">Editar</span>
-              </div>
-              ${i < list.length - 1 ? '<div class="list-divider"></div>' : ''}
-            `).join('')}
-          </div>
-        `;
-        return;
-      }
-
-      // Canales
-      el.innerHTML = `
-        ${header('CANALES', `<button class="btn-right red" onclick="openCreateChannelSheet()">+</button>`)}
-        <div class="card list-group">
-          ${state.channels.map((c, i) => `
-            <div class="list-row" onclick="openChannelSheet('${c.id}')">
-              <span style="width:22px;font-weight:800;color:${c.locked ? '#eb293d' : '#4285ff'};">${c.type === 'voice' ? '🔊' : (c.locked ? '🔒' : '#')}</span>
-              <div style="flex:1;">
-                <div style="font-size:14.5px;font-weight:750;">${c.name}</div>
-                <div style="font-size:11px;color:var(--ios-sub);">${c.type.toUpperCase()} • ${c.category || 'General'}</div>
-              </div>
-              <span style="color:var(--ios-sub);">›</span>
-            </div>
-            ${i < state.channels.length - 1 ? '<div class="list-divider"></div>' : ''}
-          `).join('')}
-        </div>
-      `;
+      if (state.tab === 0) renderHome(el);
+      else if (state.tab === 1) renderRoles(el);
+      else if (state.tab === 2) renderMembers(el);
+      else if (state.tab === 3) renderChannels(el);
+      else renderLives(el);
     }
 
-    goScreen('inicio');
+    function renderHome(el) {
+      const g = state.guild;
+      el.innerHTML = `
+        <div class="header">
+          <div class="pill" onclick="syncOverview()"><span class="dot ${state.connected ? 'on' : ''}"></span>${state.connected ? '100% REAL' : 'OFFLINE'}</div>
+          <div class="header-title">DENZEL BOT</div>
+          <div class="pill" onclick="state.authed=false;render()">Salir</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img class="avatar" style="width:48px;height:48px;border-radius:13px;" src="${esc(g?.icon || '')}" onerror="this.style.display='none'">
+            <div>
+              <div style="font-size:15px;font-weight:900;">${esc(g?.name || 'Denzel Discord Bot')}</div>
+              <div style="font-size:11px;color:var(--muted);">${state.connected ? `${esc(state.botName)} • ${state.latency}ms • Up ${esc(state.uptime)}` : 'Sin conexión activa al bot'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Conexión Real Railway / Host</h3>
+          <input class="input" id="bot-url" value="${esc(state.baseUrl)}" onchange="state.baseUrl=this.value" placeholder="https://tu-bot.up.railway.app">
+          <input class="input" id="bot-sec" value="${esc(state.secret)}" onchange="state.secret=this.value" placeholder="X-Panel-Secret">
+          ${state.error ? `<div style="font-size:11px;color:#f87171;margin-bottom:8px;">${esc(state.error)}</div>` : ''}
+          <div class="btn-grid">
+            <button class="btn red" onclick="state.baseUrl=document.getElementById('bot-url').value;state.secret=document.getElementById('bot-sec').value;syncOverview()">Conectar Real</button>
+            <button class="btn" onclick="state.baseUrl='http://127.0.0.1:8080';syncOverview()">Local :8080</button>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="stat" onclick="switchTab(2)">👥<div class="t">Miembros</div><div class="s">${g ? `${g.online_count} online / ${g.member_count}` : 'Offline'}</div></div>
+          <div class="stat" onclick="switchTab(1)">🏷️<div class="t">Roles & Colores</div><div class="s">${state.roles.length} roles reales</div></div>
+          <div class="stat" onclick="switchTab(3)">📁<div class="t">Categorías/Canales</div><div class="s">${state.categories.length} cat • ${state.channels.length} ch</div></div>
+          <div class="stat" onclick="switchTab(4)">📡<div class="t">Notify Lives</div><div class="s">${state.lives.length} creadores</div></div>
+        </div>
+
+        <div class="card">
+          <h3>🔗 Link Permanente (#${esc(state.linkChannelName)} · ${esc(state.linkChannelId)})</h3>
+          <div style="font-size:11.5px;color:#60a5fa;margin-bottom:8px;word-break:break-all;">${esc(state.permanentInviteUrl)}</div>
+          <input class="input" id="inv-note" value="¡Comparte el enlace oficial permanente del servidor!" placeholder="Mensaje para compartir">
+          <div class="btn-grid">
+            <button class="btn blue" onclick="apiPost('/api/mobile/invite/publish',{channel_id:state.linkChannelId,note:document.getElementById('inv-note').value,send_to_channel:true},'Link enviado a #${esc(state.linkChannelName)}')">Mandar Link a DC</button>
+            <button class="btn" onclick="apiPost('/api/mobile/invite/publish',{channel_id:state.linkChannelId,note:document.getElementById('inv-note').value,regenerate:true,send_to_channel:true},'Nuevo link permanente enviado')">Regenerar & Enviar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>⚙️ Servidor & Bot</h3>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input class="input" style="margin:0;" id="srv-name" placeholder="Nuevo nombre del servidor">
+            <button class="btn blue" onclick="apiPost('/api/mobile/server/edit',{action:'rename',name:document.getElementById('srv-name').value},'Servidor renombrado')">Renombrar</button>
+          </div>
+          <div class="btn-grid">
+            <button class="btn red" onclick="apiPost('/api/mobile/server/edit',{action:'lockdown',locked:true},'Lockdown activado')">Lockdown Total</button>
+            <button class="btn" onclick="apiPost('/api/mobile/server/edit',{action:'lockdown',locked:false},'Canales desbloqueados')">Quitar Lockdown</button>
+          </div>
+        </div>`;
+    }
+
+    function renderRoles(el) {
+      el.innerHTML = `
+        <div class="header">
+          <div class="header-title">ROLES & COLORES (${state.roles.length})</div>
+          <button class="pill" style="background:var(--accent);color:#fff;" onclick="openRoleModal(null)">+ Crear Rol</button>
+        </div>
+        <div class="card">
+          ${state.roles.length === 0 ? `<div style="font-size:12px;color:var(--muted);">Conecta el bot en Inicio para ver los roles reales de Discord.</div>` :
+            state.roles.map(r => `
+              <div class="row" onclick='openRoleModal(${JSON.stringify(r).replace(/'/g,"&#39;")})' style="cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:9px;">
+                  <span style="width:12px;height:22px;border-radius:4px;background:${esc(r.color)};display:inline-block;"></span>
+                  <div>
+                    <div style="font-weight:800;color:${esc(r.color)}">${esc(r.name)} ${r.is_admin ? '<span class="badge">ADMIN</span>' : ''}</div>
+                    <div style="font-size:10.5px;color:var(--muted);">${r.member_count} miembros · ${esc(r.color)}</div>
+                  </div>
+                </div>
+                <span>›</span>
+              </div>
+            `).join('')
+          }
+        </div>`;
+    }
+
+    function openRoleModal(role) {
+      const p = role?.permissions || {};
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <b>${role ? 'Editar Rol: ' + esc(role.name) : 'Crear Nuevo Rol'}</b>
+          <button class="pill" onclick="closeModal()">Cerrar</button>
+        </div>
+        <input class="input" id="r-name" value="${esc(role?.name || '')}" placeholder="Nombre del rol">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+          <input type="color" id="r-col" value="${esc(role?.color || '#eb293d')}" style="width:48px;height:36px;border:0;background:none;">
+          <label style="font-size:12px;"><input type="checkbox" id="r-hoist" ${role?.hoist !== false ? 'checked' : ''}> Separar (Hoist)</label>
+          <label style="font-size:12px;"><input type="checkbox" id="r-ment" ${role?.mentionable !== false ? 'checked' : ''}> Mencionable</label>
+        </div>
+        <div class="ctrl-label">Permisos reales</div>
+        <div class="grid2" style="font-size:11.5px;">
+          <label><input type="checkbox" id="p-adm" ${p.administrator ? 'checked' : ''}> Administrador</label>
+          <label><input type="checkbox" id="p-kick" ${p.kick_members ? 'checked' : ''}> Expulsar (Kick)</label>
+          <label><input type="checkbox" id="p-ban" ${p.ban_members ? 'checked' : ''}> Banear</label>
+          <label><input type="checkbox" id="p-mod" ${p.moderate_members ? 'checked' : ''}> Timeout</label>
+          <label><input type="checkbox" id="p-msg" ${p.manage_messages ? 'checked' : ''}> Borrar Msgs</label>
+          <label><input type="checkbox" id="p-ch" ${p.manage_channels ? 'checked' : ''}> Editar Canales</label>
+        </div>
+        <div class="btn-grid">
+          <button class="btn blue" onclick="saveRole('${role ? role.id : ''}')">Guardar en Discord</button>
+          ${role && !role.managed ? `<button class="btn red" onclick="closeModal();apiPost('/api/mobile/roles/delete',{role_id:'${role.id}'},'Rol eliminado')">Eliminar Rol</button>` : ''}
+        </div>
+      `);
+    }
+
+    function saveRole(roleId) {
+      const payload = {
+        name: document.getElementById('r-name').value,
+        color: document.getElementById('r-col').value,
+        hoist: document.getElementById('r-hoist').checked,
+        mentionable: document.getElementById('r-ment').checked,
+        permissions: {
+          administrator: document.getElementById('p-adm').checked,
+          kick_members: document.getElementById('p-kick').checked,
+          ban_members: document.getElementById('p-ban').checked,
+          moderate_members: document.getElementById('p-mod').checked,
+          manage_messages: document.getElementById('p-msg').checked,
+          manage_channels: document.getElementById('p-ch').checked
+        }
+      };
+      closeModal();
+      if (roleId) { payload.role_id = roleId; apiPost('/api/mobile/roles/edit', payload, 'Rol actualizado'); }
+      else { apiPost('/api/mobile/roles/create', payload, 'Rol creado'); }
+    }
+
+    function renderMembers(el) {
+      const list = state.members.filter(m => {
+        if (state.memberFilter === 'online' && m.status === 'offline') return false;
+        if (state.memberFilter === 'voice' && !m.voice_channel_id) return false;
+        if (state.memberFilter === 'bots' && !m.bot) return false;
+        if (state.search && !m.display_name.toLowerCase().includes(state.search.toLowerCase()) && !m.name.toLowerCase().includes(state.search.toLowerCase())) return false;
+        return true;
+      });
+      el.innerHTML = `
+        <div class="header"><div class="header-title">MIEMBROS & MODERACIÓN</div><button class="pill" onclick="syncOverview()">Refrescar</button></div>
+        <input class="input" value="${esc(state.search)}" oninput="state.search=this.value;render()" placeholder="Buscar usuario...">
+        <div style="display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;">
+          ${['all','online','voice','bots','bans'].map(f => `<button class="pill" style="${state.memberFilter===f?'background:var(--accent);color:#fff;':''}" onclick="state.memberFilter='${f}';if('${f}'==='bans'){loadBans();}else{render();}">${f.toUpperCase()}</button>`).join('')}
+        </div>
+        <div class="card">
+          ${state.memberFilter === 'bans' ? (state.bans.length ? state.bans.map(b => `
+            <div class="row"><div><b>${esc(b.name)}</b><div style="font-size:10.5px;color:var(--muted);">${esc(b.reason)}</div></div><button class="pill" onclick="apiPost('/api/mobile/members/action',{member_id:'${b.id}',action:'unban'},'Desbaneado');loadBans();">Desbanear</button></div>
+          `).join('') : '<div style="font-size:12px;color:var(--muted);">Sin usuarios baneados.</div>') :
+          (list.length ? list.map(m => `
+            <div class="row" onclick='openMemberModal(${JSON.stringify(m).replace(/'/g,"&#39;")})' style="cursor:pointer;">
+              <div style="display:flex;align-items:center;gap:9px;">
+                <img class="avatar" src="${esc(m.avatar)}">
+                <div>
+                  <div style="font-weight:800;">${esc(m.display_name)} ${m.timed_out ? '<span class="badge orange">AISLADO</span>' : ''}</div>
+                  <div style="font-size:10.5px;color:var(--muted);">@${esc(m.name)} · ${esc(m.top_role)} ${m.voice_channel_name ? '· 🔊 ' + esc(m.voice_channel_name) : ''}</div>
+                </div>
+              </div>
+              <span>⚙️</span>
+            </div>
+          `).join('') : '<div style="font-size:12px;color:var(--muted);">Conecta el bot en Inicio para ver miembros reales.</div>')}
+        </div>`;
+    }
+
+    async function loadBans() {
+      try {
+        const j = await apiGet('/api/mobile/bans');
+        if (j.ok) state.bans = j.bans || [];
+      } catch {}
+      render();
+    }
+
+    function openMemberModal(m) {
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <b>${esc(m.display_name)}</b>
+          <button class="pill" onclick="closeModal()">Cerrar</button>
+        </div>
+        <div class="ctrl-label">Roles</div>
+        <div style="max-height:130px;overflow-y:auto;margin-bottom:10px;">
+          ${state.roles.map(r => {
+            const has = (m.role_ids || []).includes(r.id);
+            return `<div class="row" onclick="apiPost('/api/mobile/members/role',{member_id:'${m.id}',role_id:'${r.id}',action:'${has?'remove':'add'}'},'Rol actualizado');closeModal();" style="cursor:pointer;"><span style="color:${esc(r.color)}">${esc(r.name)}</span><span>${has?'✅':'⭕'}</span></div>`;
+          }).join('')}
+        </div>
+        <div class="ctrl-label">Moderación Real</div>
+        <div class="btn-grid" style="margin-bottom:8px;">
+          <button class="btn" onclick="closeModal();apiPost('/api/mobile/members/action',{member_id:'${m.id}',action:'timeout',minutes:10},'Timeout 10m')">Timeout 10m</button>
+          <button class="btn" onclick="closeModal();apiPost('/api/mobile/members/action',{member_id:'${m.id}',action:'timeout',minutes:0},'Timeout quitado')">Quitar Timeout</button>
+          <button class="btn" onclick="closeModal();apiPost('/api/mobile/members/action',{member_id:'${m.id}',action:'voice_disconnect'},'Sacado de voz')">Sacar Voz</button>
+          <button class="btn red" onclick="closeModal();apiPost('/api/mobile/members/action',{member_id:'${m.id}',action:'kick'},'Usuario expulsado')">Kick</button>
+          <button class="btn red" onclick="closeModal();apiPost('/api/mobile/members/action',{member_id:'${m.id}',action:'ban'},'Usuario baneado')">Ban</button>
+        </div>
+      `);
+    }
+
+    function renderChannels(el) {
+      const uncat = state.channels.filter(c => c.type !== 'category' && !c.category_id);
+      const catsHtml = state.categories.map(cat => {
+        const kids = state.channels.filter(c => c.type !== 'category' && c.category_id === cat.id);
+        return `<div class="cat-title">${esc(cat.name)}</div><div class="card">${kids.length ? kids.map(chRow).join('') : '<div style="font-size:11px;color:var(--muted);">Categoría vacía</div>'}</div>`;
+      }).join('');
+      el.innerHTML = `
+        <div class="header">
+          <div class="header-title">CANALES & CATEGORÍAS</div>
+          <button class="pill" style="background:var(--accent);color:#fff;" onclick="openCreateChannelModal()">+ Canal</button>
+        </div>
+        ${state.channels.length === 0 ? '<div class="card"><div style="font-size:12px;color:var(--muted);">Conecta el bot en Inicio para ver todas las categorías y canales reales.</div></div>' :
+          (uncat.length ? `<div class="cat-title">Sin Categoría</div><div class="card">${uncat.map(chRow).join('')}</div>` : '') + catsHtml
+        }`;
+    }
+
+    function chRow(ch) {
+      const icon = ch.type === 'voice' ? '🔊' : (ch.locked ? '🔒' : '#️⃣');
+      return `<div class="row" onclick='openChannelModal(${JSON.stringify(ch).replace(/'/g,"&#39;")})' style="cursor:pointer;">
+        <div><b>${icon} ${esc(ch.name)}</b> <span style="font-size:10px;color:var(--muted);">${ch.slowmode ? '· ' + ch.slowmode + 's' : ''}</span></div>
+        <span>›</span>
+      </div>`;
+    }
+
+    function openCreateChannelModal() {
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b>Nuevo Canal / Categoría</b><button class="pill" onclick="closeModal()">Cerrar</button></div>
+        <input class="input" id="c-name" placeholder="Nombre">
+        <select class="input" id="c-type"><option value="text">Canal de Texto</option><option value="voice">Canal de Voz</option><option value="category">Categoría</option></select>
+        <select class="input" id="c-cat"><option value="">Sin categoría</option>${state.categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+        <button class="btn blue" style="width:100%;" onclick="closeModal();apiPost('/api/mobile/channels/create',{name:document.getElementById('c-name').value,type:document.getElementById('c-type').value,category_id:document.getElementById('c-cat').value},'Canal creado')">Crear</button>
+      `);
+    }
+
+    async function openChannelModal(ch) {
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <b>#${esc(ch.name)}</b>
+          <button class="pill" onclick="closeModal()">Cerrar</button>
+        </div>
+        <div id="ch-history"><div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Cargando mensajes reales...</div></div>
+        <input class="input" id="m-title" placeholder="Título Embed (vacío = mensaje normal)">
+        <input class="input" id="m-body" placeholder="Escribe mensaje para Discord...">
+        <div class="btn-grid" style="margin-bottom:10px;">
+          <button class="btn blue" onclick="apiPost('/api/mobile/messages/send',{channel_id:'${ch.id}',title:document.getElementById('m-title').value,content:document.getElementById('m-body').value},'Enviado a #${esc(ch.name)}');closeModal();">Enviar Mensaje</button>
+          <button class="btn red" onclick="apiPost('/api/mobile/messages/purge',{channel_id:'${ch.id}',limit:20},'Purge 20 msgs');closeModal();">Purge 20</button>
+          <button class="btn" onclick="apiPost('/api/mobile/channels/edit',{channel_id:'${ch.id}',locked:${!ch.locked}},'Canal ${ch.locked?'desbloqueado':'bloqueado'}');closeModal();">${ch.locked?'Desbloquear':'Bloquear'}</button>
+          <button class="btn red" onclick="apiPost('/api/mobile/channels/delete',{channel_id:'${ch.id}'},'Canal eliminado');closeModal();">Eliminar Canal</button>
+        </div>
+      `);
+      if (ch.type === 'text' || ch.type === 'news') {
+        try {
+          const j = await apiGet('/api/mobile/messages/history?channel_id=' + ch.id + '&limit=12');
+          const box = document.getElementById('ch-history');
+          if (box && j.ok) {
+            box.innerHTML = (j.messages || []).slice(-8).map(m => `<div class="msg-box"><b>${esc(m.author)}</b> <span style="font-size:10px;color:var(--muted)">${esc(m.timestamp)}</span><div>${esc(m.content)}</div></div>`).join('') || '<div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Sin mensajes recientes.</div>';
+          }
+        } catch {}
+      }
+    }
+
+    function renderLives(el) {
+      el.innerHTML = `
+        <div class="header">
+          <div class="header-title">LIVES (#${esc(state.livesChannelName)})</div>
+          <button class="pill" style="background:var(--accent);color:#fff;" onclick="apiPost('/api/mobile/lives/check',{force_notify:false},'Lives revisados')">Revisar Ya</button>
+        </div>
+        <div class="card">
+          <h3>Canal destino: ${esc(state.livesChannelId)}</h3>
+          <select class="input" id="lv-plat">
+            <option value="tiktok">📱 TikTok Live</option>
+            <option value="kick">🟢 Kick</option>
+            <option value="twitch">🟣 Twitch</option>
+            <option value="youtube">🔴 YouTube Live</option>
+          </select>
+          <input class="input" id="lv-user" placeholder="@usuario o link (ej. tiktok.com/@rafa)">
+          <input class="input" id="lv-msg" value="¡Ya prendió live! Entren todos 🔥" placeholder="Mensaje al notificar">
+          <button class="btn red" style="width:100%;" onclick="apiPost('/api/mobile/lives/add',{platform:document.getElementById('lv-plat').value,username:document.getElementById('lv-user').value,custom_message:document.getElementById('lv-msg').value,channel_id:state.livesChannelId},'Creador agregado 24/7')">Agregar al Monitor 24/7</button>
+        </div>
+        <div class="card">
+          <h3>Creadores Monitoreados (${state.lives.length})</h3>
+          ${state.lives.length === 0 ? '<div style="font-size:12px;color:var(--muted);">Sin creadores agregados aún.</div>' :
+            state.lives.map(s => `
+              <div class="row">
+                <div>
+                  <b>${esc(s.display_name)}</b> <span class="badge ${s.is_live ? '' : 'green'}">${s.is_live ? 'EN VIVO' : 'VIGILANDO'}</span>
+                  <div style="font-size:10.5px;color:var(--muted);">${esc(s.platform.toUpperCase())} · @${esc(s.username)}</div>
+                </div>
+                <div style="display:flex;gap:5px;">
+                  <button class="pill" onclick="apiPost('/api/mobile/lives/check',{id:'${s.id}',force_notify:true},'Alerta enviada')">Probar</button>
+                  <button class="pill" onclick="apiPost('/api/mobile/lives/remove',{id:'${s.id}'},'Eliminado')">🗑️</button>
+                </div>
+              </div>
+            `).join('')}
+        </div>`;
+    }
+
+    render();
+    syncOverview(true);
+    setInterval(() => { if (state.authed && state.connected) syncOverview(true); }, 12000);
   </script>
 </body>
 </html>

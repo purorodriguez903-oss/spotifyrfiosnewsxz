@@ -16,8 +16,10 @@ struct RootTabView: View {
                     RolesView()
                 case 2:
                     MembersView()
-                default:
+                case 3:
                     ChannelsView()
+                default:
+                    LivesView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -31,13 +33,14 @@ struct RootTabView: View {
                 .frame(height: 20)
                 .allowsHitTesting(false)
 
-                HStack(spacing: 4) {
+                HStack(spacing: 2) {
                     tabButton(index: 0, icon: "house.fill", title: "Inicio")
                     tabButton(index: 1, icon: "tag.fill", title: "Roles")
                     tabButton(index: 2, icon: "person.3.fill", title: "Miembros")
                     tabButton(index: 3, icon: "number.square.fill", title: "Canales")
+                    tabButton(index: 4, icon: "dot.radiowaves.left.and.right", title: "Lives")
                 }
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 8)
                 .padding(.vertical, 8)
                 .background(.ultraThinMaterial)
                 .background(isDark ? Color(red: 0.09, green: 0.10, blue: 0.14).opacity(0.85) : Color.white.opacity(0.82))
@@ -47,7 +50,7 @@ struct RootTabView: View {
                         .stroke(isDark ? Color(red: 0.92, green: 0.16, blue: 0.24).opacity(0.32) : Color.black.opacity(0.08), lineWidth: 0.9)
                 )
                 .shadow(color: Color.black.opacity(isDark ? 0.45 : 0.10), radius: 16, x: 0, y: 6)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 14)
                 .padding(.bottom, 10)
             }
 
@@ -73,6 +76,7 @@ struct RootTabView: View {
         }
         .task {
             if store.isAuthenticated {
+                store.startAutoSync()
                 await store.refreshOverview()
             }
         }
@@ -91,9 +95,9 @@ struct RootTabView: View {
         }) {
             VStack(spacing: 3) {
                 Image(systemName: icon)
-                    .font(.system(size: 15, weight: isSelected ? .bold : .medium))
+                    .font(.system(size: 14.5, weight: isSelected ? .bold : .medium))
                 Text(title)
-                    .font(.system(size: 10, weight: isSelected ? .bold : .medium))
+                    .font(.system(size: 9.5, weight: isSelected ? .bold : .medium))
             }
             .foregroundColor(isSelected ? activeFg : idleFg)
             .frame(maxWidth: .infinity)
