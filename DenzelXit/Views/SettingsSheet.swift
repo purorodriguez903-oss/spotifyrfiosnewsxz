@@ -15,6 +15,21 @@ struct SettingsSheet: View {
                             .foregroundColor(.secondary)
                     }
                     HStack {
+                        Text("Modo Background")
+                        Spacer()
+                        Toggle("", isOn: $store.backgroundModeEnabled)
+                            .labelsHidden()
+                            .tint(Color(red: 0.14, green: 0.70, blue: 0.37))
+                    }
+                    HStack {
+                        Text("Ruta .31 / .3105")
+                        Spacer()
+                        Text(store.customRoutePath)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+                    HStack {
                         Text("Estado Licencia")
                         Spacer()
                         Text("Activa")

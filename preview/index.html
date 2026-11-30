@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DENZEL XIT — iPhone View Studio v1.1</title>
+  <style>
+    :root {
+      --bg-studio: #090a0e;
+      --panel-studio: rgba(20, 22, 30, 0.92);
+      --border-studio: rgba(255, 255, 255, 0.08);
+      --ios-bg: #f3f4f8;
+      --ios-card: #ffffff;
+      --ios-text: #111216;
+      --ios-sub: #747782;
+      --ios-green: #1db95c;
+      --ios-green-bg: #e7f9ee;
+      --ios-accent: #e02834;
+      --ios-blue: #2764f5;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(224, 40, 52, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 82% 80%, rgba(39, 100, 245, 0.12) 0%, transparent 46%),
+        var(--bg-studio);
+      color: #f4f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    body.light-backdrop {
+      background: radial-gradient(circle at 20% 20%, #ffffff 0%, #e4e7f0 75%);
+      color: #15161c;
+    }
+
+    /* Studio Controls Sidebar */
+    .studio-sidebar {
+      width: 324px;
+      background: var(--panel-studio);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-studio);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    body.light-backdrop .studio-sidebar {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(0, 0, 0, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+    }
+
+    .studio-title { display: flex; align-items: center; gap: 12px; }
+    .studio-title img {
+      width: 44px; height: 44px; border-radius: 11px; object-fit: cover;
+      border: 1px solid rgba(224, 40, 52, 0.4);
+    }
+    .studio-title h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
+    .studio-title p { margin: 2px 0 0; font-size: 12px; opacity: 0.68; }
+
+    .ctrl-group { display: flex; flex-direction: column; gap: 8px; }
+    .ctrl-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.8px; opacity: 0.58;
+    }
+
+    .screen-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .studio-btn {
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.045);
+      color: inherit;
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    body.light-backdrop .studio-btn {
+      border-color: rgba(0, 0, 0, 0.08);
+      background: rgba(0, 0, 0, 0.04);
+    }
+    .studio-btn:hover { transform: translateY(-1px); border-color: rgba(224, 40, 52, 0.5); }
+    .studio-btn.active {
+      background: linear-gradient(135deg, #e02834, #b51822);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 18px rgba(224, 40, 52, 0.35);
+    }
+
+    .meta-box {
+      font-size: 12px; line-height: 1.5; padding: 13px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border-studio);
+    }
+    body.light-backdrop .meta-box {
+      background: rgba(0, 0, 0, 0.03); border-color: rgba(0, 0, 0, 0.07);
+    }
+    .meta-box code {
+      background: rgba(224, 40, 52, 0.16); color: #ff7a82;
+      padding: 1px 6px; border-radius: 6px; font-size: 11.5px;
+    }
+    body.light-backdrop .meta-box code { color: #b81d26; }
+
+    /* Realistic iPhone 16 Pro Titanium Bezel */
+    .iphone-stage { display: flex; align-items: center; justify-content: center; transition: transform 0.25s ease; }
+    .iphone-stage.zoom-85 { transform: scale(0.86); }
+
+    .iphone-chassis {
+      position: relative;
+      width: 396px;
+      height: 828px;
+      border-radius: 58px;
+      padding: 13px;
+      background: linear-gradient(155deg, #4b4e57 0%, #17181d 40%, #2c2e35 100%);
+      box-shadow:
+        0 40px 90px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.20),
+        inset 0 0 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .hw-btn { position: absolute; background: linear-gradient(180deg, #565963, #23252b); border-radius: 3px; }
+    .hw-action { left: -3px; top: 140px; width: 3px; height: 28px; }
+    .hw-volup  { left: -3px; top: 186px; width: 3px; height: 52px; }
+    .hw-voldn  { left: -3px; top: 252px; width: 3px; height: 52px; }
+    .hw-power  { right: -3px; top: 208px; width: 3px; height: 78px; }
+
+    .iphone-bezel {
+      width: 100%; height: 100%; background: #000; border-radius: 46px; padding: 3px; overflow: hidden;
+    }
+
+    .iphone-screen {
+      position: relative;
+      width: 100%; height: 100%;
+      background: var(--ios-bg);
+      color: var(--ios-text);
+      border-radius: 43px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status Bar & Dynamic Island */
+    .status-bar {
+      position: relative; height: 50px; padding: 13px 26px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 14px; font-weight: 700; color: #0e0e12;
+      background: var(--ios-bg); z-index: 30; flex-shrink: 0;
+    }
+
+    .dynamic-island {
+      position: absolute; left: 50%; top: 11px; transform: translateX(-50%);
+      width: 120px; height: 33px; background: #000; border-radius: 20px;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+    }
+    .island-dot { width: 9px; height: 9px; border-radius: 50%; background: #e02834; box-shadow: 0 0 8px rgba(224, 40, 52, 0.85); }
+    .island-cam { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2f5185 0%, #090d16 72%); border: 1px solid #1e2330; }
+    .status-icons { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .battery-pill { background: #141418; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+
+    /* Scroll Area */
+    .app-scroll {
+      flex: 1; overflow-y: auto; padding: 4px 16px 104px; scrollbar-width: none;
+    }
+    .app-scroll::-webkit-scrollbar { display: none; }
+
+    /* Nav Header */
+    .nav-header {
+      position: relative; height: 42px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+    }
+    .nav-title { font-size: 16px; font-weight: 750; color: #101116; letter-spacing: 0.2px; }
+
+    .bg-pill-btn {
+      position: absolute; left: 0;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 999px; background: #fff; border: none;
+      font-size: 11.5px; font-weight: 750; color: #191b22;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.055); cursor: pointer;
+    }
+
+    .gear-btn {
+      position: absolute; right: 0; width: 37px; height: 37px; border-radius: 50%;
+      background: #fff; border: none; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06); cursor: pointer; color: #1a1b20;
+    }
+    .gear-btn:active, .bg-pill-btn:active { transform: scale(0.94); }
+
+    /* Cards & Groups */
+    .card {
+      background: var(--ios-card);
+      border-radius: 20px;
+      box-shadow: 0 4px 14px rgba(17, 18, 22, 0.036);
+    }
+
+    .hero-card {
+      padding: 15px; display: flex; align-items: center; gap: 13px; margin-bottom: 17px;
+      border: 1px solid rgba(0, 0, 0, 0.035);
+    }
+    .hero-logo {
+      width: 50px; height: 50px; border-radius: 13px; object-fit: cover;
+      border: 1.5px solid rgba(224, 40, 52, 0.25);
+    }
+    .hero-info h2 {
+      margin: 0; font-size: 17px; font-weight: 800; color: #101116;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .hero-info p { margin: 2px 0 0; font-size: 12.2px; color: var(--ios-sub); font-weight: 500; }
+
+    .status-pill {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+      padding: 5.5px 11px; border-radius: 999px; background: var(--ios-green-bg);
+      color: #169449; font-size: 11.5px; font-weight: 700;
+    }
+    .dot-green { width: 6.5px; height: 6.5px; border-radius: 50%; background: var(--ios-green); }
+
+    .section-hdr {
+      display: flex; align-items: center; justify-content: space-between; margin: 0 0 9px;
+    }
+    .section-hdr h3 { margin: 0; font-size: 16px; font-weight: 800; color: #111216; }
+
+    .link-btn { border: none; background: none; color: var(--ios-blue); font-size: 12.5px; font-weight: 650; cursor: pointer; }
+
+    .list-group { overflow: hidden; margin-bottom: 17px; }
+    .list-row {
+      display: flex; align-items: center; gap: 12px; padding: 13px 15px;
+      background: #fff; cursor: pointer; transition: background 0.14s ease;
+    }
+    .list-row:active { background: #f6f7fa; }
+    .list-divider { height: 1px; background: #efeff4; margin-left: 48px; }
+
+    .row-icon { width: 22px; display: flex; align-items: center; justify-content: center; color: #8c8f99; }
+    .row-label { font-size: 14.5px; font-weight: 550; color: #17181d; }
+    .row-val-green { margin-left: auto; font-size: 13.5px; font-weight: 650; color: var(--ios-green); }
+    .row-val-dark { margin-left: auto; font-size: 13.5px; font-weight: 750; color: #121318; }
+
+    /* iOS Switch */
+    .ios-switch {
+      margin-left: auto; width: 44px; height: 26px; border-radius: 999px;
+      background: #d8dae0; position: relative; transition: background 0.2s ease; cursor: pointer;
+    }
+    .ios-switch.on { background: var(--ios-green); }
+    .ios-switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 22px; height: 22px; border-radius: 50%; background: #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22); transition: transform 0.2s ease;
+    }
+    .ios-switch.on::after { transform: translateX(18px); }
+
+    /* Features 2x2 */
+    .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 17px; }
+    .feat-card {
+      padding: 14px; display: flex; flex-direction: column; gap: 13px;
+      cursor: pointer; border: none; text-align: left; transition: transform 0.14s ease;
+    }
+    .feat-card:active { transform: scale(0.97); }
+    .feat-top { display: flex; align-items: flex-start; justify-content: space-between; }
+    .feat-icon-box {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .badge-black {
+      background: #101116; color: #fff; font-size: 10.5px; font-weight: 700;
+      padding: 3.5px 9px; border-radius: 999px;
+    }
+    .feat-title { font-size: 14.5px; font-weight: 750; color: #111216; }
+    .feat-sub { font-size: 11.8px; color: var(--ios-sub); margin-top: 2px; font-weight: 500; }
+
+    /* ON / OFF Indicator */
+    .state-tag {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 750; color: #9fa2ab;
+    }
+    .state-tag.on { color: #169449; }
+    .state-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: #c0c2cb; }
+    .state-tag.on .dot { background: var(--ios-green); }
+
+    /* Bottom Dock with soft fade */
+    .bottom-fade {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 100px;
+      background: linear-gradient(to top, rgba(243,244,248,0.98) 45%, rgba(243,244,248,0) 100%);
+      pointer-events: none; z-index: 20;
+    }
+
+    .bottom-dock {
+      position: absolute; left: 16px; right: 16px; bottom: 20px; height: 58px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      display: flex; padding: 5px 7px; gap: 3px; z-index: 25;
+    }
+
+    .dock-item {
+      flex: 1; border: none; background: transparent; border-radius: 999px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; cursor: pointer; color: #757782; font-size: 9.8px; font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .dock-item.active { background: rgba(0, 0, 0, 0.068); color: #101116; font-weight: 750; }
+
+    .home-indicator {
+      position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%);
+      width: 128px; height: 4.5px; border-radius: 99px;
+      background: rgba(16, 17, 22, 0.24); z-index: 40; pointer-events: none;
+    }
+
+    /* Route & .3105 Card */
+    .route-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px; font-weight: 600; color: #1b2234;
+      background: #f2f4f8; padding: 9px 11px; border-radius: 10px;
+      width: 100%; border: 1px solid rgba(0,0,0,0.05); outline: none;
+    }
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; border: none; padding: 5px 10px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 650; background: #edeff4; color: #2b2d35; cursor: pointer;
+    }
+    .chip.active { background: #101116; color: #fff; }
+
+    .btn-dark {
+      border: none; background: #111217; color: #fff; font-size: 12.5px; font-weight: 700;
+      padding: 11px 13px; border-radius: 12px; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 6px; flex: 1;
+    }
+    .btn-green {
+      border: none; background: var(--ios-green); color: #fff; font-size: 12.5px; font-weight: 700;
+      padding: 11px 16px; border-radius: 12px; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 5px;
+    }
+    .run-pill {
+      border: none; border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 750;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .run-pill.idle { background: #111217; color: #fff; }
+    .run-pill.live { background: var(--ios-green-bg); color: #169449; }
+
+    /* Login */
+    .login-wrap { padding: 18px 2px; display: flex; flex-direction: column; gap: 17px; align-items: center; }
+    .login-brand { display: flex; flex-direction: column; align-items: center; gap: 9px; margin-top: 10px; }
+    .login-brand img { width: 78px; height: 78px; border-radius: 19px; object-fit: cover; box-shadow: 0 12px 26px rgba(0,0,0,0.12); }
+    .login-brand h1 { margin: 0; font-size: 24px; font-weight: 850; }
+    .login-badge { display: inline-flex; align-items: center; gap: 6px; background: #fff; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #63656e; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .login-card { width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 13px; }
+    .field-lbl { font-size: 11.5px; font-weight: 650; color: var(--ios-sub); margin-bottom: 4px; display: block; }
+    .ios-input-box { display: flex; align-items: center; gap: 8px; background: #f3f4f8; border-radius: 12px; padding: 10px 12px; }
+    .ios-input-box input { border: none; background: transparent; outline: none; flex: 1; font-size: 14.5px; font-weight: 550; color: #141418; font-family: inherit; }
+    .login-submit {
+      border: none; width: 100%; padding: 13px; border-radius: 13px;
+      background: linear-gradient(135deg, #13141a, #272934); color: #fff;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Sliders */
+    .slider-card { padding: 15px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 650; margin-bottom: 4px; }
+    .slider-row label span { color: var(--ios-accent); }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--ios-accent); cursor: pointer; }
+
+    /* Modal Sheet & Toast */
+    .ios-sheet-backdrop {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.34); z-index: 50;
+      display: none; align-items: flex-end;
+    }
+    .ios-sheet-backdrop.open { display: flex; }
+    .ios-sheet {
+      width: 100%; background: #f2f2f7; border-radius: 26px 26px 0 0;
+      padding: 16px 16px 30px; box-shadow: 0 -10px 30px rgba(0,0,0,0.2);
+    }
+    .toast-ios {
+      position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+      background: rgba(18, 19, 24, 0.92); color: #fff; font-size: 12px; font-weight: 650;
+      padding: 8px 14px; border-radius: 999px; z-index: 60; display: none; white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.22);
+    }
+    .toast-ios.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Studio Control Panel -->
+  <aside class="studio-sidebar">
+    <div class="studio-title">
+      <img src="DenzelLogo.png" alt="DENZEL XIT" />
+      <div>
+        <h1>iPhone View Studio</h1>
+        <p>v1.1 • Background + Cargador .3105</p>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="ctrl-label">Pantallas de la app</span>
+      <div class="screen-pills">
+        <button class="studio-btn" id="btn-nav-login" onclick="goScreen('login')">Login</button>
+        <button class="studio-btn active" id="btn-nav-inicio" onclick="goScreen('inicio')">Inicio</button>
+        <button class="studio-btn" id="btn-nav-archivos" onclick="goScreen('archivos')">Archivos .3105</button>
+        <button class="studio-btn" id="btn-nav-funciones" onclick="goScreen('funciones')">Funciones</button>
+        <button class="studio-btn" id="btn-nav-redes" onclick="goScreen('redes')" style="grid-column: span 2;">Redes &amp; Info Denzel</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="ctrl-label">Pruebas rápidas</span>
+      <div class="screen-pills">
+        <button class="studio-btn" onclick="openSettings()">Ajustes ⚙</button>
+        <button class="studio-btn" onclick="toggleBackground()">Toggle Background</button>
+        <button class="studio-btn" onclick="toggleZoom()">Zoom 85% / 100%</button>
+        <button class="studio-btn" onclick="toggleStudioBackdrop()">Fondo Claro/Oscuro</button>
+      </div>
+    </div>
+
+    <div class="meta-box">
+      <strong>Acceso precargado:</strong><br/>
+      Usuario: <code>denzel negro</code> • Pass: <code>anal</code><br/><br/>
+      En <strong>Archivos .3105</strong> puedes cargar tu archivo real (ej. <code>EdwinModsV4.3105</code>) desde tu PC para probar el cargador y ruta en vivo.
+    </div>
+  </aside>
+
+  <!-- Realistic iPhone Preview -->
+  <div class="iphone-stage" id="iphone-stage">
+    <div class="iphone-chassis">
+      <div class="hw-btn hw-action"></div>
+      <div class="hw-btn hw-volup"></div>
+      <div class="hw-btn hw-voldn"></div>
+      <div class="hw-btn hw-power"></div>
+
+      <div class="iphone-bezel">
+        <div class="iphone-screen">
+          <div class="status-bar">
+            <span>4:56</span>
+            <div class="dynamic-island">
+              <div class="island-dot"></div>
+              <div class="island-cam"></div>
+            </div>
+            <div class="status-icons">
+              <svg width="14" height="10" viewBox="0 0 18 12" fill="#101116"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <span class="battery-pill">55</span>
+            </div>
+          </div>
+
+          <div class="toast-ios" id="ios-toast"></div>
+          <div class="app-scroll" id="app-scroll"></div>
+          <div class="bottom-fade" id="bottom-fade"></div>
+
+          <!-- Floating Capsule Dock (4 Tabs) -->
+          <div class="bottom-dock" id="bottom-dock">
+            <button class="dock-item active" id="dock-inicio" onclick="goScreen('inicio')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3l9-8z"/></svg>
+              <span>Inicio</span>
+            </button>
+            <button class="dock-item" id="dock-archivos" onclick="goScreen('archivos')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+              <span>Archivos</span>
+            </button>
+            <button class="dock-item" id="dock-funciones" onclick="goScreen('funciones')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
+              <span>Funciones</span>
+            </button>
+            <button class="dock-item" id="dock-redes" onclick="goScreen('redes')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></svg>
+              <span>Redes</span>
+            </button>
+          </div>
+
+          <!-- Hidden real file input for picking .3105 / .31 files -->
+          <input type="file" id="real-file-picker" multiple style="display:none;" onchange="handlePickedFiles(this.files)" />
+
+          <!-- Settings Sheet -->
+          <div class="ios-sheet-backdrop" id="settings-modal" onclick="if(event.target===this) closeSettings()">
+            <div class="ios-sheet">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                <span style="width:45px;"></span>
+                <strong style="font-size:15px;">Ajustes DENZEL XIT</strong>
+                <button class="link-btn" onclick="closeSettings()">Listo</button>
+              </div>
+              <div class="card list-group" style="margin-bottom:12px;">
+                <div class="list-row"><span class="row-label">Usuario</span><span class="row-val-dark" style="font-weight:500;color:#747782;">denzel negro</span></div>
+                <div class="list-divider" style="margin-left:15px;"></div>
+                <div class="list-row" onclick="toggleBackground()"><span class="row-label">Modo Background</span><div class="ios-switch ${''}" id="modal-bg-sw"></div></div>
+                <div class="list-divider" style="margin-left:15px;"></div>
+                <div class="list-row"><span class="row-label">Estado Licencia</span><span class="row-val-green">Activa</span></div>
+              </div>
+              <div class="card list-group" style="margin-bottom:0;">
+                <div class="list-row" onclick="runCleaner(); closeSettings();"><span class="row-label">Limpiar caché de la app</span></div>
+                <div class="list-divider" style="margin-left:15px;"></div>
+                <div class="list-row" onclick="closeSettings(); goScreen('login');"><span class="row-label" style="color:#e02834;font-weight:700;">Cerrar sesión</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ICONS = {
+      gear: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.1 7.1 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>`,
+      phone: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm-5 20a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5-4H7V4h10v13z"/></svg>`,
+      bg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-6 4 12 3-7 2 1h5.5"/></svg>`,
+      flame: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2s.8 3.2-1.7 5.7c-1.3 1.3-2.5 2.4-2.5 4.3 0 1.4 1 2.7 2.4 2.9 1.6.2 2.9-1 2.9-2.6 0-.9-.4-1.7-.9-2.4 2.8 1.2 4.3 3.7 4.3 6.3 0 3.7-2.9 6.8-6.5 6.8S5 19.9 5 16.2C5 11.4 9.5 6.8 13.5 2z"/></svg>`,
+      folderGear: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2zm4.5 9.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></svg>`,
+      shield: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5.5v6c0 5.1 3.4 9.8 8 11 4.6-1.2 8-5.9 8-11v-6L12 2zm-1.1 13.2l-3.2-3.2 1.4-1.4 1.8 1.8 4.2-4.2 1.4 1.4-5.6 5.6z"/></svg>`,
+      sparkles: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11 2l1.8 5.2L18 9l-5.2 1.8L11 16l-1.8-5.2L4 9l5.2-1.8L11 2zm7.5 11l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6z"/></svg>`,
+      cube: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 7.5l-9-5-9 5v9l9 5 9-5v-9zM12 4.8l6.2 3.4-6.2 3.5L5.8 8.2 12 4.8zM5 10l6 3.3v6.4L5 16.4V10zm14 6.4l-6 3.3v-6.4L19 10v6.4z"/></svg>`,
+      doc: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L18.5 9H15z"/></svg>`,
+      verified: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>`
+    };
+
+    const routePresets = [
+      '/Documents/DenzelXit/3105/',
+      '/var/mobile/Media/Downloads/31/',
+      '/iCloudDrive/DENZEL_XIT/3105/'
+    ];
+
+    const state = {
+      screen: 'inicio',
+      showPass: false,
+      backgroundOn: true,
+      routePath: '/Documents/DenzelXit/3105/',
+      editingRoute: false,
+      cleanerText: 'Listo',
+      cleanerOk: false,
+      sensiGen: 185,
+      sensiRed: 178,
+      dpiHz: 120,
+      files: [
+        { id: 'edwin_3105', name: 'EdwinModsV4.3105', ext: '.3105', size: '96.20 KB', running: true },
+        { id: 'denzel_31',  name: 'DenzelSensibilidad.31', ext: '.31', size: '42.80 KB', running: false }
+      ],
+      features: [
+        { id: 'tex_1',      title: 'Pack Texturas 1',       cat: 'Texturas • Visual & Skins',     on: false },
+        { id: 'tex_mord',   title: 'Texturas Mordecai',     cat: 'Texturas • Pack Clasico',       on: false },
+        { id: 'sensi_pro',  title: 'Perfil Sensi Pro iOS',  cat: 'Sensibilidad • Ajuste mira',    on: true },
+        { id: 'touch_120',  title: 'Respuesta Tactil 120Hz',cat: 'Sistema • ProMotion',           on: true },
+        { id: 'dpi_macro',  title: 'Curva DPI Precisa',     cat: 'Sensibilidad • Horizontal',     on: true },
+        { id: 'fps_stab',   title: 'Estabilidad 120 FPS',   cat: 'Rendimiento • Thermal',         on: true },
+        { id: 'net_ping',   title: 'Optimizador Red',       cat: 'Red • Prioridad paquetes',      on: true },
+        { id: 'rec_ctrl',   title: 'Control Retroceso UI',  cat: 'Sensibilidad • Preset',         on: true },
+        { id: 'head_cal',   title: 'Calibracion Eje Y',     cat: 'Sensibilidad • Fino',           on: true },
+        { id: 'hud_clean',  title: 'HUD Minimal Denzel',    cat: 'Visual • Guia iOS',             on: true },
+        { id: 'tex_sakura', title: 'Pack Texturas Retro',   cat: 'Texturas • Coleccion S1-S2',    on: true },
+        { id: 'ram_boost',  title: 'Liberar RAM Fondo',     cat: 'Sistema • Cache ligero',        on: true },
+        { id: 'gfx_smooth', title: 'Graficos Ultra Fluidez',cat: 'Rendimiento • Metal preset',    on: true },
+        { id: 'audio_3d',   title: 'Perfil Audio Pasos',    cat: 'Sistema • Direccional',         on: true },
+        { id: 'aim_assist', title: 'Suavizado Tactil+',     cat: 'Sensibilidad • Micro ajuste',   on: true },
+        { id: 'bat_cool',   title: 'Modo Baja Temperatura', cat: 'Rendimiento • Sin throttling',  on: true },
+        { id: 'anti_lag',   title: 'Estabilizador Frame',   cat: 'Rendimiento • 0 tirones',       on: true },
+        { id: 'sec_guard',  title: 'Proteccion Sesion',     cat: 'Sistema • Seguro iOS',          on: true },
+        { id: 'info_sync',  title: 'Sync Info Denzel',      cat: 'Info • Discord y updates',      on: true }
+      ]
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('ios-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    function activeCount() { return state.features.filter(f => f.on).length; }
+    function activeFilesCount() { return state.files.filter(f => f.running).length; }
+
+    function goScreen(scr) {
+      state.screen = scr;
+      ['login', 'inicio', 'archivos', 'funciones', 'redes'].forEach(id => {
+        const b = document.getElementById('btn-nav-' + id);
+        if (b) b.classList.toggle('active', id === scr);
+      });
+      ['inicio', 'archivos', 'funciones', 'redes'].forEach(id => {
+        const d = document.getElementById('dock-' + id);
+        if (d) d.classList.toggle('active', id === scr);
+      });
+      document.getElementById('bottom-dock').style.display = (scr === 'login') ? 'none' : 'flex';
+      document.getElementById('bottom-fade').style.display = (scr === 'login') ? 'none' : 'block';
+      document.getElementById('app-scroll').scrollTop = 0;
+      render();
+    }
+
+    function toggleBackground() {
+      state.backgroundOn = !state.backgroundOn;
+      syncModalBgSwitch();
+      render();
+      showToast(state.backgroundOn ? 'Modo Background: Activo' : 'Modo Background: Pausado');
+    }
+
+    function syncModalBgSwitch() {
+      const sw = document.getElementById('modal-bg-sw');
+      if (sw) sw.classList.toggle('on', state.backgroundOn);
+    }
+
+    function toggleFeature(id) {
+      const f = state.features.find(x => x.id === id);
+      if (f) { f.on = !f.on; render(); }
+    }
+
+    function setAllFeatures(val) {
+      state.features.forEach(f => f.on = val);
+      render();
+      showToast(val ? 'Todas activadas (' + activeCount() + ')' : 'Funciones apagadas');
+    }
+
+    function toggleFile(id) {
+      const f = state.files.find(x => x.id === id);
+      if (f) {
+        f.running = !f.running;
+        render();
+        showToast((f.running ? 'Iniciado: ' : 'Detenido: ') + f.name);
+      }
+    }
+
+    function startAllFiles() {
+      state.files.forEach(f => f.running = true);
+      render();
+      showToast('Iniciados ' + state.files.length + ' archivos');
+    }
+
+    function stopAllFiles() {
+      state.files.forEach(f => f.running = false);
+      render();
+      showToast('Archivos detenidos');
+    }
+
+    function triggerPicker() {
+      document.getElementById('real-file-picker').click();
+    }
+
+    function handlePickedFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      for (const file of fileList) {
+        const dot = file.name.lastIndexOf('.');
+        const ext = dot >= 0 ? file.name.slice(dot) : '.3105';
+        const kb = (file.size / 1024).toFixed(2) + ' KB';
+        const entry = { id: 'f_' + Date.now() + Math.random(), name: file.name, ext, size: kb, running: true };
+        const existing = state.files.findIndex(x => x.name === file.name);
+        if (existing >= 0) state.files[existing] = entry;
+        else state.files.unshift(entry);
+      }
+      render();
+      showToast('Cargado e iniciado: ' + fileList[0].name);
+    }
+
+    function runCleaner() {
+      state.cleanerText = 'Limpio ✓';
+      state.cleanerOk = true;
+      render();
+      showToast('Caché limpiada');
+      setTimeout(() => { state.cleanerText = 'Listo'; state.cleanerOk = false; render(); }, 2400);
+    }
+
+    function openSettings() { syncModalBgSwitch(); document.getElementById('settings-modal').classList.add('open'); }
+    function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
+    function toggleZoom() { document.getElementById('iphone-stage').classList.toggle('zoom-85'); }
+    function toggleStudioBackdrop() { document.body.classList.toggle('light-backdrop'); }
+
+    function submitLogin() {
+      const u = (document.getElementById('inp-user')?.value || '').trim().toLowerCase();
+      const p = (document.getElementById('inp-pass')?.value || '').trim();
+      const err = document.getElementById('login-err');
+      if (u === 'denzel negro' && p === 'anal') {
+        if (err) err.textContent = '';
+        goScreen('inicio');
+        showToast('Bienvenido denzel negro');
+      } else {
+        if (err) err.textContent = 'Usuario o contraseña incorrectos';
+      }
+    }
+
+    function copyText(txt, label) {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      showToast(label + ' copiado ✓');
+    }
+
+    function headerBar(title) {
+      return `
+        <div class="nav-header">
+          <button class="bg-pill-btn" onclick="toggleBackground()">
+            <span class="dot-green" style="background:${state.backgroundOn ? '#1db95c' : '#a0a3ac'};"></span>
+            <span>BG</span>
+          </button>
+          <div class="nav-title">${title}</div>
+          <button class="gear-btn" onclick="openSettings()">${ICONS.gear}</button>
+        </div>
+      `;
+    }
+
+    function render() {
+      const el = document.getElementById('app-scroll');
+      if (state.screen === 'login') {
+        el.innerHTML = `
+          <div class="login-wrap">
+            <div class="login-brand">
+              <img src="DenzelLogo.png" alt="DENZEL XIT" />
+              <h1>DENZEL XIT</h1>
+              <div class="login-badge"><span class="dot-green"></span> iOS v1.1 • Background Ready</div>
+            </div>
+
+            <div class="card login-card">
+              <h2 style="margin:0;font-size:17px;font-weight:800;">Acceso al Panel</h2>
+              <div>
+                <span class="field-lbl">Usuario</span>
+                <div class="ios-input-box">
+                  <input id="inp-user" type="text" value="denzel negro" />
+                </div>
+              </div>
+              <div>
+                <span class="field-lbl">Contraseña</span>
+                <div class="ios-input-box">
+                  <input id="inp-pass" type="${state.showPass ? 'text' : 'password'}" value="anal" />
+                  <button style="border:none;background:none;cursor:pointer;font-size:13px;font-weight:700;color:#747782;" onclick="state.showPass=!state.showPass;render();">${state.showPass ? 'Ocultar' : 'Ver'}</button>
+                </div>
+              </div>
+              <div id="login-err" style="color:#e02834;font-size:12px;font-weight:650;"></div>
+              <button class="login-submit" onclick="submitLogin()">Iniciar Sesión →</button>
+            </div>
+
+            <div class="card" style="width:100%;padding:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <strong style="font-size:13px;">DENZEL XIT • iOS</strong>
+                <span style="font-size:11px;color:#747782;">v1.1 (Build 2)</span>
+              </div>
+              <div style="font-size:12px;color:#747782;line-height:1.45;">
+                Compatible con ejecución en Background y carga de rutas/archivos .31 / .3105.
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.screen === 'inicio') {
+        const preview = state.features.slice(0, 4);
+        const firstFile = state.files[0];
+        el.innerHTML = `
+          ${headerBar('DENZEL XIT')}
+
+          <div class="card hero-card">
+            <img class="hero-logo" src="DenzelLogo.png" alt="DENZEL XIT" />
+            <div class="hero-info">
+              <h2>DENZEL XIT <span style="color:#e02834;">${ICONS.verified}</span></h2>
+              <p>CH3ATS • Free Fire iOS</p>
+            </div>
+            <div class="status-pill"><span class="dot-green"></span> Activo</div>
+          </div>
+
+          <div class="section-hdr"><h3>Estado del sistema</h3></div>
+          <div class="card list-group">
+            <div class="list-row">
+              <span class="row-icon">${ICONS.gear}</span>
+              <span class="row-label">iOS</span>
+              <span class="row-val-green">26.6.2 (23G90)</span>
+            </div>
+            <div class="list-divider"></div>
+            <div class="list-row">
+              <span class="row-icon">${ICONS.phone}</span>
+              <span class="row-label">Dispositivo</span>
+              <span class="row-val-dark">iPhone18,1</span>
+            </div>
+            <div class="list-divider"></div>
+            <div class="list-row" onclick="toggleBackground()">
+              <span class="row-icon">${ICONS.bg}</span>
+              <span class="row-label">Background</span>
+              <div class="ios-switch ${state.backgroundOn ? 'on' : ''}"></div>
+            </div>
+          </div>
+
+          <div class="section-hdr"><h3>Features</h3></div>
+          <div class="features-grid">
+            <button class="card feat-card" onclick="goScreen('funciones')">
+              <div class="feat-top">
+                <div class="feat-icon-box" style="background:#fff0e4;color:#f26b1d;">${ICONS.flame}</div>
+              </div>
+              <div>
+                <div class="feat-title">Funciones FF</div>
+                <div class="feat-sub">${activeCount()} activas</div>
+              </div>
+            </button>
+
+            <button class="card feat-card" onclick="goScreen('archivos')">
+              <div class="feat-top">
+                <div class="feat-icon-box" style="background:#eaf1ff;color:#2764f5;">${ICONS.folderGear}</div>
+                <span class="badge-black">Ruta</span>
+              </div>
+              <div>
+                <div class="feat-title">Archivos .3105</div>
+                <div class="feat-sub">${activeFilesCount()} iniciados</div>
+              </div>
+            </button>
+
+            <button class="card feat-card" onclick="showToast('Protección Activa • denzel negro')">
+              <div class="feat-top">
+                <div class="feat-icon-box" style="background:#eceef2;color:#17181d;">${ICONS.shield}</div>
+              </div>
+              <div>
+                <div class="feat-title">Protección</div>
+                <div class="feat-sub">Licencia activa</div>
+              </div>
+            </button>
+
+            <button class="card feat-card" onclick="runCleaner()">
+              <div class="feat-top">
+                <div class="feat-icon-box" style="background:#fbe9fe;color:#cb4ad9;">${ICONS.sparkles}</div>
+              </div>
+              <div>
+                <div class="feat-title">Cleaner</div>
+                <div class="feat-sub" style="color:${state.cleanerOk ? '#1db95c' : '#747782'};font-weight:${state.cleanerOk ? '700' : '500'};">${state.cleanerText}</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="section-hdr">
+            <h3>Ruta rápida (.31 / .3105)</h3>
+            <button class="link-btn" onclick="goScreen('archivos')">Abrir gestor</button>
+          </div>
+          <div class="card" style="padding:14px;margin-bottom:17px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="color:#2764f5;display:flex;">${ICONS.folderGear}</span>
+              <span style="font-family:monospace;font-size:11.5px;color:#626570;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${state.routePath}</span>
+              <button onclick="triggerPicker()" style="border:none;background:#101116;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer;">+ Cargar</button>
+            </div>
+            ${firstFile ? `
+              <div style="height:1px;background:#efeff4;margin:11px 0;"></div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="color:#2764f5;display:flex;">${ICONS.doc}</span>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:13.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${firstFile.name}</div>
+                  <div style="font-size:11px;color:#747782;">${firstFile.size} • ${firstFile.running ? 'En ejecución' : 'Listo para iniciar'}</div>
+                </div>
+                <button class="run-pill ${firstFile.running ? 'live' : 'idle'}" onclick="toggleFile('${firstFile.id}')">
+                  ${firstFile.running ? 'Activo' : 'Iniciar'}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="section-hdr">
+            <h3>Funciones instaladas</h3>
+            <button class="link-btn" onclick="goScreen('funciones')">Ver todas</button>
+          </div>
+          <div class="card list-group">
+            ${preview.map((f, idx) => `
+              <div class="list-row" onclick="toggleFeature('${f.id}')">
+                <span class="row-icon" style="color:#1b1d24;">${ICONS.cube}</span>
+                <span class="row-label" style="font-weight:650;">${f.title}</span>
+                <span class="state-tag ${f.on ? 'on' : ''}">
+                  <span class="dot"></span>${f.on ? 'ON' : 'OFF'}
+                </span>
+              </div>
+              ${idx < preview.length - 1 ? '<div class="list-divider"></div>' : ''}
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.screen === 'archivos') {
+        el.innerHTML = `
+          ${headerBar('ARCHIVOS .3105')}
+
+          <div class="card" style="padding:16px;margin-bottom:15px;display:flex;flex-direction:column;gap:13px;">
+            <div style="display:flex;align-items:center;gap:11px;">
+              <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#2764f5,#573de8);color:#fff;display:flex;align-items:center;justify-content:center;">
+                ${ICONS.folderGear}
+              </div>
+              <div>
+                <div style="font-size:15.5px;font-weight:800;">Ruta &amp; Cargador .31 / .3105</div>
+                <div style="font-size:12px;color:#747782;">${activeFilesCount()} de ${state.files.length} archivos activos</div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+                <span style="font-size:11.5px;font-weight:650;color:#747782;">Ruta destino en iPhone:</span>
+                <button class="link-btn" style="font-size:11.5px;" onclick="state.editingRoute=!state.editingRoute;render();">${state.editingRoute ? 'Guardar' : 'Cambiar ruta'}</button>
+              </div>
+              <input class="route-box" ${state.editingRoute ? '' : 'readonly'} value="${state.routePath}" oninput="state.routePath=this.value;" />
+              <div class="chip-row" style="margin-top:8px;">
+                ${routePresets.map(p => `
+                  <button class="chip ${state.routePath === p ? 'active' : ''}" onclick="state.routePath='${p}';render();">${p.replace('/Documents/DenzelXit','Documents')}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;">
+              <button class="btn-dark" onclick="triggerPicker()">+ Cargar Archivo (.3105)</button>
+              <button class="btn-green" onclick="startAllFiles()">▶ Iniciar</button>
+            </div>
+          </div>
+
+          <div class="card list-group" style="margin-bottom:15px;">
+            <div class="list-row" onclick="toggleBackground()">
+              <span class="row-icon" style="color:${state.backgroundOn ? '#1db95c' : '#747782'};">${ICONS.bg}</span>
+              <div>
+                <div class="row-label" style="font-weight:700;">Ejecución en Background</div>
+                <div style="font-size:11.5px;color:#747782;">${state.backgroundOn ? 'Activo al minimizar la app' : 'Pausado al salir'}</div>
+              </div>
+              <div class="ios-switch ${state.backgroundOn ? 'on' : ''}"></div>
+            </div>
+          </div>
+
+          <div class="section-hdr">
+            <h3>Archivos Cargados</h3>
+            <button class="link-btn" style="color:#747782;" onclick="stopAllFiles()">Detener todos</button>
+          </div>
+
+          <div class="card list-group">
+            ${state.files.map((f, idx) => `
+              <div class="list-row" style="padding:12px 14px;">
+                <div style="width:38px;height:38px;border-radius:10px;background:#edf3ff;color:#2764f5;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  ${ICONS.doc}
+                </div>
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:13.8px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</span>
+                    <span style="font-size:10px;font-weight:750;background:#f0f1f5;padding:2px 6px;border-radius:999px;">${f.ext}</span>
+                  </div>
+                  <div style="font-size:11px;color:#747782;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.size} • ${state.routePath}${f.name}</div>
+                </div>
+                <button class="run-pill ${f.running ? 'live' : 'idle'}" onclick="toggleFile('${f.id}')">
+                  ${f.running ? '■ Activo' : '▶ Iniciar'}
+                </button>
+              </div>
+              ${idx < state.files.length - 1 ? '<div class="list-divider" style="margin-left:64px;"></div>' : ''}
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.screen === 'redes') {
+        el.innerHTML = `
+          ${headerBar('INFO & REDES')}
+
+          <div class="card" style="padding:16px;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:13px;margin-bottom:12px;">
+              <img src="DenzelLogo.png" style="width:56px;height:56px;border-radius:14px;object-fit:cover;border:1px solid rgba(224,40,52,0.28);" />
+              <div>
+                <div style="font-size:18px;font-weight:800;display:flex;align-items:center;gap:5px;">Denzel Xit <span style="color:#2764f5;">${ICONS.verified}</span></div>
+                <div style="font-size:12.5px;color:#747782;font-weight:500;">Creador Oficial • iOS &amp; PC Community</div>
+              </div>
+            </div>
+            <div style="font-size:12.8px;color:#3b3d46;line-height:1.45;margin-bottom:12px;">
+              App oficial de DENZEL XIT para iOS. Gestiona tus archivos .3105, ejecución en Background, ajustes de sensibilidad y acceso directo a soporte.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span style="background:#f1f2f6;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;">Usuario: denzel negro</span>
+              <span style="background:#f1f2f6;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;">v1.1 (Build 2)</span>
+            </div>
+          </div>
+
+          <div class="section-hdr"><h3>Redes y Comunidad</h3></div>
+          <div class="card list-group">
+            <div class="list-row" onclick="window.open('https://discord.gg/2NTFjRqemq','_blank')">
+              <span style="width:34px;height:34px;border-radius:10px;background:#ebedff;color:#5865f2;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;">DC</span>
+              <div>
+                <div class="row-label" style="font-weight:650;">Discord Oficial DENZEL XIT</div>
+                <div style="font-size:11.5px;color:#747782;">discord.gg/2NTFjRqemq</div>
+              </div>
+              <span style="margin-left:auto;background:#5865f2;color:#fff;font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:999px;">Unirse</span>
+            </div>
+            <div class="list-divider" style="margin-left:60px;"></div>
+            <div class="list-row" onclick="copyText('https://discord.gg/2NTFjRqemq','Enlace Discord')">
+              <span style="width:34px;height:34px;border-radius:10px;background:#e7f9ee;color:#1db95c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">URL</span>
+              <div>
+                <div class="row-label" style="font-weight:650;">Copiar invitación de Discord</div>
+                <div style="font-size:11.5px;color:#747782;">Toca para copiar enlace</div>
+              </div>
+            </div>
+            <div class="list-divider" style="margin-left:60px;"></div>
+            <div class="list-row" onclick="copyText('binancedenzelxt@gmail.com','Correo')">
+              <span style="width:34px;height:34px;border-radius:10px;background:#ffecea;color:#e02834;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;">@</span>
+              <div>
+                <div class="row-label" style="font-weight:650;">Soporte / Contacto Directo</div>
+                <div style="font-size:11.5px;color:#747782;">binancedenzelxt@gmail.com</div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Funciones screen
+      el.innerHTML = `
+        ${headerBar('FUNCIONES FF')}
+
+        <div class="card" style="padding:14px;display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+          <div>
+            <div style="font-size:14.5px;font-weight:800;">${activeCount()} de ${state.features.length} activas</div>
+            <div style="font-size:11.5px;color:#747782;">Perfil iOS • DENZEL XIT</div>
+          </div>
+          <button onclick="setAllFeatures(true)" style="margin-left:auto;border:none;background:#1db95c;color:#fff;font-size:11.5px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;">Activar Todo</button>
+          <button onclick="setAllFeatures(false)" style="border:none;background:#ededf2;color:#555760;font-size:11.5px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;">Apagar</button>
+        </div>
+
+        <div class="card slider-card">
+          <div style="font-size:15px;font-weight:800;">Calibración iOS</div>
+          <div class="slider-row">
+            <label>Sensibilidad General <span>${state.sensiGen}</span></label>
+            <input type="range" min="50" max="200" value="${state.sensiGen}" oninput="state.sensiGen=this.value;this.previousElementSibling.querySelector('span').textContent=this.value;" />
+          </div>
+          <div class="slider-row">
+            <label>Mira Punto Rojo <span>${state.sensiRed}</span></label>
+            <input type="range" min="50" max="200" value="${state.sensiRed}" oninput="state.sensiRed=this.value;this.previousElementSibling.querySelector('span').textContent=this.value;" />
+          </div>
+          <div class="slider-row">
+            <label>Respuesta Táctil <span>${state.dpiHz} Hz</span></label>
+            <input type="range" min="60" max="120" value="${state.dpiHz}" oninput="state.dpiHz=this.value;this.previousElementSibling.querySelector('span').textContent=this.value+' Hz';" />
+          </div>
+        </div>
+
+        <div class="section-hdr"><h3>Módulos y Packs</h3></div>
+        <div class="card list-group">
+          ${state.features.map((f, idx) => `
+            <div class="list-row" onclick="toggleFeature('${f.id}')">
+              <span style="width:30px;height:30px;border-radius:9px;background:${f.on ? '#fff0e4' : '#f2f3f7'};color:${f.on ? '#f26b1d' : '#747782'};display:flex;align-items:center;justify-content:center;">${ICONS.cube}</span>
+              <div>
+                <div class="row-label" style="font-size:13.8px;font-weight:650;">${f.title}</div>
+                <div style="font-size:11px;color:#747782;">${f.cat}</div>
+              </div>
+              <span class="state-tag ${f.on ? 'on' : ''}">
+                <span class="dot"></span>${f.on ? 'ON' : 'OFF'}
+              </span>
+            </div>
+            ${idx < state.features.length - 1 ? '<div class="list-divider" style="margin-left:56px;"></div>' : ''}
+          `).join('')}
+        </div>
+      `;
+    }
+
+    goScreen('inicio');
+  </script>
+</body>
+</html>

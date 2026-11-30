@@ -12,7 +12,7 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 17) {
                 // Top Header Bar ("DENZEL XIT" centered + Gear button on right)
                 ZStack {
                     Text("DENZEL XIT")
@@ -20,10 +20,31 @@ struct HomeView: View {
                         .foregroundColor(Color(red: 0.08, green: 0.08, blue: 0.10))
 
                     HStack {
+                        // Left Background Badge Pill
+                        Button(action: {
+                            store.backgroundModeEnabled.toggle()
+                            store.showBanner(store.backgroundModeEnabled ? "Modo Background Activado" : "Modo Background Pausado")
+                        }) {
+                            HStack(spacing: 4) {
+                                Circle()
+                                    .fill(store.backgroundModeEnabled ? Color(red: 0.15, green: 0.72, blue: 0.39) : .gray)
+                                    .frame(width: 6, height: 6)
+                                Text("BG")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundColor(Color(red: 0.15, green: 0.16, blue: 0.20))
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.white)
+                            .clipShape(Capsule())
+                            .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
+                        }
+
                         Spacer()
+
                         Button(action: { store.showSettingsSheet = true }) {
-                            Image(systemName: "gearshape")
-                                .font(.system(size: 17, weight: .semibold))
+                            Image(systemName: "gearshape.fill")
+                                .font(.system(size: 16, weight: .semibold))
                                 .foregroundColor(Color(red: 0.12, green: 0.12, blue: 0.15))
                                 .frame(width: 38, height: 38)
                                 .background(Color.white)
@@ -34,24 +55,29 @@ struct HomeView: View {
                 }
                 .padding(.top, 4)
 
-                // Hero Card (Icon + "DENZEL XIT" + "CH3ATS • Free Fire" + "Activo" pill)
+                // Hero Card
                 HStack(spacing: 14) {
                     Image("DenzelLogo")
                         .resizable()
                         .scaledToFill()
-                        .frame(width: 50, height: 50)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .frame(width: 52, height: 52)
+                        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(Color.black.opacity(0.08), lineWidth: 1)
+                            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                .stroke(Color(red: 0.85, green: 0.16, blue: 0.20).opacity(0.28), lineWidth: 1.2)
                         )
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("DENZEL XIT")
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundColor(Color(red: 0.08, green: 0.08, blue: 0.10))
+                        HStack(spacing: 5) {
+                            Text("DENZEL XIT")
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundColor(Color(red: 0.08, green: 0.08, blue: 0.10))
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.system(size: 13))
+                                .foregroundColor(Color(red: 0.85, green: 0.16, blue: 0.20))
+                        }
                         Text("CH3ATS • Free Fire iOS")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 12.5, weight: .medium))
                             .foregroundColor(.secondary)
                     }
 
@@ -73,49 +99,33 @@ struct HomeView: View {
                 .padding(16)
                 .background(Color.white)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .shadow(color: Color.black.opacity(0.03), radius: 8, x: 0, y: 3)
+                .shadow(color: Color.black.opacity(0.035), radius: 10, x: 0, y: 4)
 
                 // Estado del sistema
                 Text("Estado del sistema")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundColor(Color(red: 0.08, green: 0.08, blue: 0.10))
-                    .padding(.top, 2)
 
                 VStack(spacing: 0) {
+                    systemRow(icon: "gearshape.fill", label: "iOS", value: SystemInfo.iosVersionDisplay, valueColor: Color(red: 0.15, green: 0.72, blue: 0.39))
+                    Divider().padding(.leading, 50)
+                    systemRow(icon: "iphone", label: "Dispositivo", value: SystemInfo.deviceIdentifier, valueColor: Color(red: 0.12, green: 0.12, blue: 0.15))
+                    Divider().padding(.leading, 50)
                     HStack(spacing: 12) {
-                        Image(systemName: "gearshape.fill")
+                        Image(systemName: "waveform.path.ecg")
                             .font(.system(size: 15))
-                            .foregroundColor(Color(red: 0.62, green: 0.63, blue: 0.67))
+                            .foregroundColor(Color(red: 0.55, green: 0.56, blue: 0.60))
                             .frame(width: 22)
-                        Text("iOS")
+                        Text("Background")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundColor(Color(red: 0.15, green: 0.15, blue: 0.18))
                         Spacer()
-                        Text(SystemInfo.iosVersionDisplay)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(Color(red: 0.15, green: 0.72, blue: 0.39))
+                        Toggle("", isOn: $store.backgroundModeEnabled)
+                            .labelsHidden()
+                            .tint(Color(red: 0.15, green: 0.72, blue: 0.39))
                     }
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 14)
-
-                    Divider()
-                        .padding(.leading, 50)
-
-                    HStack(spacing: 12) {
-                        Image(systemName: "iphone")
-                            .font(.system(size: 15))
-                            .foregroundColor(Color(red: 0.62, green: 0.63, blue: 0.67))
-                            .frame(width: 22)
-                        Text("Dispositivo")
-                            .font(.system(size: 15, weight: .medium))
-                            .foregroundColor(Color(red: 0.15, green: 0.15, blue: 0.18))
-                        Spacer()
-                        Text(SystemInfo.deviceIdentifier)
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(Color(red: 0.12, green: 0.12, blue: 0.15))
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 14)
+                    .padding(.vertical, 10)
                 }
                 .background(Color.white)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -125,10 +135,8 @@ struct HomeView: View {
                 Text("Features")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundColor(Color(red: 0.08, green: 0.08, blue: 0.10))
-                    .padding(.top, 2)
 
                 LazyVGrid(columns: gridColumns, spacing: 12) {
-                    // 1. Funciones FF
                     Button(action: { store.selectedTab = 2 }) {
                         featureCard(
                             icon: "flame.fill",
@@ -141,25 +149,23 @@ struct HomeView: View {
                     }
                     .buttonStyle(.plain)
 
-                    // 2. Funciones MAX (Pronto)
-                    Button(action: { showMaxSoonAlert = true }) {
+                    Button(action: { store.selectedTab = 1 }) {
                         featureCard(
-                            icon: "crown.fill",
-                            iconColor: Color(red: 0.20, green: 0.62, blue: 0.98),
-                            iconBg: Color(red: 0.90, green: 0.96, blue: 1.0),
-                            title: "Funciones MAX",
-                            subtitle: "0 activas",
-                            badgeText: "Pronto"
+                            icon: "doc.badge.gearshape.fill",
+                            iconColor: Color(red: 0.20, green: 0.48, blue: 0.96),
+                            iconBg: Color(red: 0.90, green: 0.95, blue: 1.0),
+                            title: "Archivos .3105",
+                            subtitle: "\(store.activeFilesCount) iniciados",
+                            badgeText: "Ruta"
                         )
                     }
                     .buttonStyle(.plain)
 
-                    // 3. Protección
                     Button(action: { showProtectionSheet = true }) {
                         featureCard(
-                            icon: "shield.fill",
-                            iconColor: Color(red: 0.25, green: 0.26, blue: 0.30),
-                            iconBg: Color(red: 0.92, green: 0.93, blue: 0.94),
+                            icon: "checkmark.shield.fill",
+                            iconColor: Color(red: 0.14, green: 0.15, blue: 0.18),
+                            iconBg: Color(red: 0.92, green: 0.93, blue: 0.95),
                             title: "Protección",
                             subtitle: "Licencia activa",
                             badgeText: nil
@@ -167,7 +173,6 @@ struct HomeView: View {
                     }
                     .buttonStyle(.plain)
 
-                    // 4. Cleaner
                     Button(action: { store.runCleaner() }) {
                         featureCard(
                             icon: "sparkles",
@@ -182,6 +187,69 @@ struct HomeView: View {
                     .buttonStyle(.plain)
                 }
 
+                // Quick Launch .3105 Card right on Inicio
+                HStack {
+                    Text("Ruta rápida (.31 / .3105)")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundColor(Color(red: 0.08, green: 0.08, blue: 0.10))
+                    Spacer()
+                    Button(action: { store.selectedTab = 1 }) {
+                        Text("Abrir gestor")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(Color(red: 0.20, green: 0.45, blue: 0.95))
+                    }
+                }
+
+                VStack(spacing: 12) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "folder.fill")
+                            .foregroundColor(Color(red: 0.20, green: 0.48, blue: 0.96))
+                        Text(store.customRoutePath)
+                            .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                        Spacer()
+                        Button(action: { store.showFileImporter = true }) {
+                            Text("+ Cargar")
+                                .font(.system(size: 11.5, weight: .bold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(Color.black)
+                                .foregroundColor(.white)
+                                .clipShape(Capsule())
+                        }
+                    }
+
+                    if let first = store.importedFiles.first {
+                        Divider()
+                        HStack(spacing: 10) {
+                            Image(systemName: "doc.fill")
+                                .foregroundColor(Color(red: 0.20, green: 0.48, blue: 0.96))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(first.fileName)
+                                    .font(.system(size: 13.5, weight: .bold))
+                                Text("\(first.sizeText) • \(first.isRunning ? "En ejecución" : "Listo para iniciar")")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Button(action: { store.toggleFileRunning(id: first.id) }) {
+                                Text(first.isRunning ? "Activo" : "Iniciar")
+                                    .font(.system(size: 12, weight: .bold))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(first.isRunning ? Color(red: 0.90, green: 0.98, blue: 0.93) : Color(red: 0.85, green: 0.16, blue: 0.20))
+                                    .foregroundColor(first.isRunning ? Color(red: 0.12, green: 0.58, blue: 0.31) : .white)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                    }
+                }
+                .padding(14)
+                .background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .shadow(color: Color.black.opacity(0.03), radius: 8, x: 0, y: 3)
+
                 // Funciones instaladas
                 HStack {
                     Text("Funciones instaladas")
@@ -194,7 +262,6 @@ struct HomeView: View {
                             .foregroundColor(Color(red: 0.20, green: 0.45, blue: 0.95))
                     }
                 }
-                .padding(.top, 2)
 
                 VStack(spacing: 0) {
                     ForEach(Array(store.installedPreviewFeatures.enumerated()), id: \.element.id) { idx, item in
@@ -226,8 +293,7 @@ struct HomeView: View {
                         .buttonStyle(.plain)
 
                         if idx < store.installedPreviewFeatures.count - 1 {
-                            Divider()
-                                .padding(.leading, 50)
+                            Divider().padding(.leading, 50)
                         }
                     }
                 }
@@ -235,28 +301,7 @@ struct HomeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .shadow(color: Color.black.opacity(0.03), radius: 8, x: 0, y: 3)
 
-                // Mini Info Banner of Denzel Xit
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("Sobre DENZEL XIT iOS")
-                            .font(.system(size: 14, weight: .bold))
-                        Spacer()
-                        Button(action: { store.selectedTab = 1 }) {
-                            Text("Redes e Info →")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundColor(Color(red: 0.20, green: 0.45, blue: 0.95))
-                        }
-                    }
-                    Text("Desarrollado por Denzel • Usuario: \(store.loggedUsername) • Build \(SystemInfo.appVersionLabel). Soporte directo en Discord oficial.")
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary)
-                }
-                .padding(14)
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .shadow(color: Color.black.opacity(0.03), radius: 6, x: 0, y: 2)
-
-                Spacer(minLength: 92)
+                Spacer(minLength: 96)
             }
             .padding(.horizontal, 16)
             .padding(.top, 10)
@@ -265,13 +310,31 @@ struct HomeView: View {
         .alert("Funciones Free Fire MAX", isPresented: $showMaxSoonAlert) {
             Button("Entendido", role: .cancel) {}
         } message: {
-            Text("El módulo dedicado para Free Fire MAX iOS estará disponible en la próxima actualización de DENZEL XIT.")
+            Text("El módulo dedicado para Free Fire MAX iOS estará disponible próximamente.")
         }
         .alert("Protección DENZEL XIT", isPresented: $showProtectionSheet) {
             Button("Cerrar", role: .cancel) {}
         } message: {
             Text("Licencia activa para '\(store.loggedUsername)'. Estado del sistema verificado en \(SystemInfo.deviceIdentifier) (iOS \(SystemInfo.iosVersionDisplay)).")
         }
+    }
+
+    private func systemRow(icon: String, label: String, value: String, valueColor: Color) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 15))
+                .foregroundColor(Color(red: 0.55, green: 0.56, blue: 0.60))
+                .frame(width: 22)
+            Text(label)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundColor(Color(red: 0.15, green: 0.15, blue: 0.18))
+            Spacer()
+            Text(value)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundColor(valueColor)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
     }
 
     @ViewBuilder
