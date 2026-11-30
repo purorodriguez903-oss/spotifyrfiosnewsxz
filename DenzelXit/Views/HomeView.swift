@@ -2,7 +2,9 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var store: DenzelStore
-    @State private var showProtectionSheet: Bool = false
+    @State private var newServerName: String = ""
+    @State private var botActivityText: String = "DENZEL XIT • iOS Admin"
+    @State private var selectedBotStatus: String = "online"
 
     private let gridColumns = [
         GridItem(.flexible(), spacing: 12),
@@ -12,29 +14,27 @@ struct HomeView: View {
     private var isDark: Bool { store.darkNeonTheme }
     private var bgCol: Color { isDark ? Color(red: 0.035, green: 0.039, blue: 0.055) : Color(red: 0.955, green: 0.957, blue: 0.969) }
     private var cardCol: Color { isDark ? Color(red: 0.075, green: 0.082, blue: 0.114) : Color.white }
-    private var strokeCol: Color { isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.04) }
+    private var subBgCol: Color { isDark ? Color(red: 0.11, green: 0.12, blue: 0.165) : Color(red: 0.94, green: 0.95, blue: 0.97) }
+    private var strokeCol: Color { isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.05) }
     private var textCol: Color { isDark ? .white : Color(red: 0.08, green: 0.08, blue: 0.10) }
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 17) {
+            VStack(alignment: .leading, spacing: 16) {
                 // Header
                 ZStack {
-                    Text("DENZEL XIT")
+                    Text("DENZEL BOT")
                         .font(.system(size: 17, weight: .heavy, design: .rounded))
                         .foregroundColor(textCol)
 
                     HStack {
-                        Button(action: {
-                            store.backgroundModeEnabled.toggle()
-                            store.showBanner(store.backgroundModeEnabled ? "Modo Background Activado" : "Modo Background Pausado")
-                        }) {
+                        Button(action: { Task { await store.refreshOverview() } }) {
                             HStack(spacing: 5) {
                                 Circle()
-                                    .fill(store.backgroundModeEnabled ? Color(red: 0.16, green: 0.82, blue: 0.45) : .gray)
+                                    .fill(store.isConnected ? Color(red: 0.16, green: 0.82, blue: 0.45) : Color(red: 0.92, green: 0.16, blue: 0.24))
                                     .frame(width: 6.5, height: 6.5)
-                                Text("BG")
-                                    .font(.system(size: 11, weight: .bold))
+                                Text(store.isConnected ? "ONLINE" : "OFFLINE")
+                                    .font(.system(size: 10.5, weight: .bold))
                                     .foregroundColor(textCol)
                             }
                             .padding(.horizontal, 10)
@@ -59,7 +59,7 @@ struct HomeView: View {
                 }
                 .padding(.top, 4)
 
-                // Hero Card (Neon Crimson + Obsidian)
+                // Hero Server Banner Card
                 HStack(spacing: 14) {
                     Image("DenzelLogo")
                         .resizable()
@@ -73,195 +73,77 @@ struct HomeView: View {
 
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 5) {
-                            Text("DENZEL XIT")
-                                .font(.system(size: 18, weight: .heavy))
+                            Text(store.guild?.name ?? "Denzel Discord Bot")
+                                .font(.system(size: 17, weight: .heavy))
                                 .foregroundColor(textCol)
+                                .lineLimit(1)
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.system(size: 13))
-                                .foregroundColor(Color(red: 0.92, green: 0.16, blue: 0.24))
+                                .foregroundColor(Color(red: 0.35, green: 0.48, blue: 1.0))
                         }
-                        Text("iOS Panel • v1.2 Neon Edition")
-                            .font(.system(size: 12.2, weight: .medium))
+                        Text(store.isConnected ? "\(store.botName) • \(store.botLatencyMs)ms • Up \(store.botUptime)" : "Sin conexión activa al bot")
+                            .font(.system(size: 12, weight: .medium))
                             .foregroundColor(.secondary)
                     }
 
                     Spacer()
-
-                    HStack(spacing: 5) {
-                        Circle()
-                            .fill(Color(red: 0.16, green: 0.82, blue: 0.45))
-                            .frame(width: 7, height: 7)
-                        Text("Activo")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(Color(red: 0.16, green: 0.82, blue: 0.45))
-                    }
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 6)
-                    .background(Color(red: 0.16, green: 0.82, blue: 0.45).opacity(0.14))
-                    .clipShape(Capsule())
                 }
                 .padding(16)
-                .background(
-                    LinearGradient(
-                        colors: isDark
-                            ? [Color(red: 0.12, green: 0.08, blue: 0.12), Color(red: 0.075, green: 0.085, blue: 0.12)]
-                            : [Color.white, Color.white],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+                .background(cardCol)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .stroke(Color(red: 0.92, green: 0.16, blue: 0.24).opacity(isDark ? 0.34 : 0.12), lineWidth: 1)
-                )
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color(red: 0.92, green: 0.16, blue: 0.24).opacity(0.32), lineWidth: 1))
 
-                // Estado del sistema
-                Text("Estado del sistema")
-                    .font(.system(size: 16.5, weight: .bold))
-                    .foregroundColor(textCol)
-
-                VStack(spacing: 0) {
-                    systemRow(icon: "cpu.fill", label: "iOS", value: SystemInfo.iosVersionDisplay, valueColor: Color(red: 0.16, green: 0.82, blue: 0.45))
-                    Divider().background(strokeCol).padding(.leading, 50)
-                    systemRow(icon: "iphone", label: "Dispositivo", value: SystemInfo.deviceIdentifier, valueColor: textCol)
-                    Divider().background(strokeCol).padding(.leading, 50)
-                    HStack(spacing: 12) {
-                        Image(systemName: "waveform.path.ecg")
-                            .font(.system(size: 15))
-                            .foregroundColor(Color(red: 0.25, green: 0.58, blue: 0.98))
-                            .frame(width: 22)
-                        Text("Background")
-                            .font(.system(size: 15, weight: .medium))
+                // Bot URL Connection Bar
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("Conexión Railway / Host del Bot")
+                            .font(.system(size: 13.5, weight: .bold))
                             .foregroundColor(textCol)
                         Spacer()
-                        Toggle("", isOn: $store.backgroundModeEnabled)
-                            .labelsHidden()
-                            .tint(Color(red: 0.16, green: 0.82, blue: 0.45))
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                }
-                .background(cardCol)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(strokeCol, lineWidth: 1))
-
-                // 2x2 Panel Grid
-                Text("Módulos del Panel")
-                    .font(.system(size: 16.5, weight: .bold))
-                    .foregroundColor(textCol)
-
-                LazyVGrid(columns: gridColumns, spacing: 12) {
-                    Button(action: { store.selectedTab = 2 }) {
-                        featureCard(
-                            icon: "flame.fill",
-                            iconColor: Color(red: 0.98, green: 0.36, blue: 0.28),
-                            iconBg: Color(red: 0.98, green: 0.36, blue: 0.28).opacity(0.16),
-                            title: "Funciones FF",
-                            subtitle: "\(store.activeFeaturesCount) activas",
-                            badgeText: "Hot",
-                            badgeColor: Color(red: 0.92, green: 0.16, blue: 0.24)
-                        )
-                    }
-                    .buttonStyle(.plain)
-
-                    Button(action: { store.selectedTab = 1 }) {
-                        featureCard(
-                            icon: "doc.badge.gearshape.fill",
-                            iconColor: Color(red: 0.26, green: 0.58, blue: 1.0),
-                            iconBg: Color(red: 0.26, green: 0.58, blue: 1.0).opacity(0.16),
-                            title: "Archivos .3105",
-                            subtitle: "\(store.activeFilesCount) iniciados",
-                            badgeText: "Ruta",
-                            badgeColor: Color(red: 0.20, green: 0.48, blue: 0.96)
-                        )
-                    }
-                    .buttonStyle(.plain)
-
-                    Button(action: { showProtectionSheet = true }) {
-                        featureCard(
-                            icon: "checkmark.shield.fill",
-                            iconColor: Color(red: 0.16, green: 0.82, blue: 0.45),
-                            iconBg: Color(red: 0.16, green: 0.82, blue: 0.45).opacity(0.16),
-                            title: "Protección",
-                            subtitle: "Licencia activa",
-                            badgeText: nil,
-                            badgeColor: .clear
-                        )
-                    }
-                    .buttonStyle(.plain)
-
-                    Button(action: { store.runCleaner() }) {
-                        featureCard(
-                            icon: "sparkles",
-                            iconColor: Color(red: 0.78, green: 0.44, blue: 1.0),
-                            iconBg: Color(red: 0.78, green: 0.44, blue: 1.0).opacity(0.16),
-                            title: "Cleaner",
-                            subtitle: store.cleanerStatus,
-                            subtitleColor: store.isCleaned ? Color(red: 0.16, green: 0.82, blue: 0.45) : .secondary,
-                            badgeText: nil,
-                            badgeColor: .clear
-                        )
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                // Ruta rápida (.31 / .3105)
-                HStack {
-                    Text("Ruta rápida (.31 / .3105)")
-                        .font(.system(size: 16.5, weight: .bold))
-                        .foregroundColor(textCol)
-                    Spacer()
-                    Button(action: { store.selectedTab = 1 }) {
-                        Text("Abrir gestor")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(Color(red: 0.35, green: 0.65, blue: 1.0))
-                    }
-                }
-
-                VStack(spacing: 12) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "folder.fill")
-                            .foregroundColor(Color(red: 0.26, green: 0.58, blue: 1.0))
-                        Text(store.customRoutePath)
-                            .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
-                        Spacer()
-                        Button(action: { store.showFileImporter = true }) {
-                            Text("+ Cargar")
-                                .font(.system(size: 11.5, weight: .bold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(Color(red: 0.92, green: 0.16, blue: 0.24))
-                                .foregroundColor(.white)
-                                .clipShape(Capsule())
+                        if store.isBusy {
+                            ProgressView().scaleEffect(0.8)
                         }
                     }
 
-                    if let first = store.importedFiles.first {
-                        Divider().background(strokeCol)
-                        HStack(spacing: 10) {
-                            Image(systemName: "doc.fill")
-                                .foregroundColor(Color(red: 0.26, green: 0.58, blue: 1.0))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(first.fileName)
-                                    .font(.system(size: 13.5, weight: .bold))
-                                    .foregroundColor(textCol)
-                                Text("\(first.sizeText) • \(first.isRunning ? "En ejecución" : "Listo para iniciar")")
-                                    .font(.system(size: 11))
-                                    .foregroundColor(.secondary)
+                    TextField("https://tu-bot.up.railway.app", text: $store.botBaseUrl)
+                        .textInputAutocapitalization(.never)
+                        .disableAutocorrection(true)
+                        .font(.system(size: 12, design: .monospaced))
+                        .padding(10)
+                        .background(subBgCol)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                    if !store.connectionError.isEmpty {
+                        Text("Error: \(store.connectionError)")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundColor(Color(red: 0.96, green: 0.30, blue: 0.35))
+                    }
+
+                    HStack(spacing: 10) {
+                        Button(action: { Task { await store.refreshOverview() } }) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "bolt.horizontal.circle.fill")
+                                Text("Conectar / Sincronizar")
                             }
-                            Spacer()
-                            Button(action: { store.toggleFileRunning(id: first.id) }) {
-                                Text(first.isRunning ? "Activo" : "Iniciar")
-                                    .font(.system(size: 12, weight: .bold))
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
-                                    .background(first.isRunning ? Color(red: 0.16, green: 0.82, blue: 0.45).opacity(0.18) : Color(red: 0.92, green: 0.16, blue: 0.24))
-                                    .foregroundColor(first.isRunning ? Color(red: 0.16, green: 0.82, blue: 0.45) : .white)
-                                    .clipShape(Capsule())
-                            }
+                            .font(.system(size: 13, weight: .bold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 11)
+                            .background(Color(red: 0.92, green: 0.16, blue: 0.24))
+                            .foregroundColor(.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        }
+
+                        Button(action: {
+                            store.botBaseUrl = "http://127.0.0.1:8080"
+                            Task { await store.refreshOverview() }
+                        }) {
+                            Text("Local")
+                                .font(.system(size: 12.5, weight: .bold))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 11)
+                                .background(subBgCol)
+                                .foregroundColor(textCol)
+                                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                         }
                     }
                 }
@@ -270,128 +152,178 @@ struct HomeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(strokeCol, lineWidth: 1))
 
-                // Funciones instaladas
-                HStack {
-                    Text("Funciones instaladas")
-                        .font(.system(size: 16.5, weight: .bold))
-                        .foregroundColor(textCol)
-                    Spacer()
+                // 2x2 Discord Summary Grid
+                LazyVGrid(columns: gridColumns, spacing: 12) {
+                    Button(action: { store.selectedTab = 1 }) {
+                        statCard(
+                            icon: "tag.fill",
+                            color: Color(red: 0.92, green: 0.16, blue: 0.24),
+                            title: "Roles",
+                            subtitle: "\(store.roles.count) en servidor"
+                        )
+                    }.buttonStyle(.plain)
+
                     Button(action: { store.selectedTab = 2 }) {
-                        Text("Ver todas")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(Color(red: 0.35, green: 0.65, blue: 1.0))
-                    }
+                        statCard(
+                            icon: "person.3.fill",
+                            color: Color(red: 0.26, green: 0.58, blue: 1.0),
+                            title: "Miembros",
+                            subtitle: "\(store.guild?.online_count ?? 0) online / \(store.guild?.member_count ?? 0)"
+                        )
+                    }.buttonStyle(.plain)
+
+                    Button(action: { store.selectedTab = 3 }) {
+                        statCard(
+                            icon: "number.square.fill",
+                            color: Color(red: 0.16, green: 0.82, blue: 0.45),
+                            title: "Canales",
+                            subtitle: "\(store.channels.count) creados"
+                        )
+                    }.buttonStyle(.plain)
+
+                    Button(action: {
+                        store.lockdownActive.toggle()
+                        Task {
+                            await store.postAction("/api/mobile/server/edit", payload: [
+                                "action": "lockdown",
+                                "locked": store.lockdownActive
+                            ], successMsg: store.lockdownActive ? "Servidor BLOQUEADO 🔒" : "Servidor DESBLOQUEADO 🔓")
+                        }
+                    }) {
+                        statCard(
+                            icon: store.lockdownActive ? "lock.shield.fill" : "shield.fill",
+                            color: store.lockdownActive ? Color(red: 0.98, green: 0.30, blue: 0.30) : Color(red: 0.72, green: 0.44, blue: 1.0),
+                            title: "Lockdown",
+                            subtitle: store.lockdownActive ? "Canales Cerrados" : "Protección Normal"
+                        )
+                    }.buttonStyle(.plain)
                 }
 
-                VStack(spacing: 0) {
-                    ForEach(Array(store.installedPreviewFeatures.enumerated()), id: \.element.id) { idx, item in
-                        Button(action: { store.toggleFeature(id: item.id) }) {
-                            HStack(spacing: 12) {
-                                Image(systemName: item.iconName)
-                                    .font(.system(size: 15))
-                                    .foregroundColor(item.isEnabled ? Color(red: 0.92, green: 0.16, blue: 0.24) : .secondary)
-                                    .frame(width: 22)
+                // Server Controls Card (Rename, Bot Activity, Refresh Panels)
+                Text("Control Global del Servidor")
+                    .font(.system(size: 16.5, weight: .bold))
+                    .foregroundColor(textCol)
 
-                                Text(item.title)
-                                    .font(.system(size: 14.5, weight: .semibold))
-                                    .foregroundColor(textCol)
+                VStack(spacing: 12) {
+                    HStack(spacing: 8) {
+                        TextField("Nuevo nombre del servidor...", text: $newServerName)
+                            .font(.system(size: 13.5))
+                            .padding(10)
+                            .background(subBgCol)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-                                Spacer()
-
-                                HStack(spacing: 5) {
-                                    Circle()
-                                        .fill(item.isEnabled ? Color(red: 0.16, green: 0.82, blue: 0.45) : Color.gray.opacity(0.6))
-                                        .frame(width: 6, height: 6)
-                                    Text(item.isEnabled ? "ON" : "OFF")
-                                        .font(.system(size: 12, weight: .bold))
-                                        .foregroundColor(item.isEnabled ? Color(red: 0.16, green: 0.82, blue: 0.45) : .secondary)
-                                }
+                        Button(action: {
+                            guard !newServerName.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+                            let targetName = newServerName
+                            newServerName = ""
+                            Task {
+                                await store.postAction("/api/mobile/server/edit", payload: [
+                                    "action": "rename",
+                                    "name": targetName
+                                ], successMsg: "Servidor renombrado")
                             }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 14)
-                        }
-                        .buttonStyle(.plain)
-
-                        if idx < store.installedPreviewFeatures.count - 1 {
-                            Divider().background(strokeCol).padding(.leading, 50)
+                        }) {
+                            Text("Renombrar")
+                                .font(.system(size: 12.5, weight: .bold))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .background(Color(red: 0.26, green: 0.58, blue: 1.0))
+                                .foregroundColor(.white)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
                     }
+
+                    Divider().background(strokeCol)
+
+                    HStack(spacing: 8) {
+                        TextField("Actividad del Bot...", text: $botActivityText)
+                            .font(.system(size: 13.5))
+                            .padding(10)
+                            .background(subBgCol)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                        Button(action: {
+                            Task {
+                                await store.postAction("/api/mobile/server/edit", payload: [
+                                    "action": "bot_status",
+                                    "status": selectedBotStatus,
+                                    "activity_text": botActivityText
+                                ], successMsg: "Estado del Bot actualizado")
+                            }
+                        }) {
+                            Text("Aplicar")
+                                .font(.system(size: 12.5, weight: .bold))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .background(Color(red: 0.16, green: 0.80, blue: 0.44))
+                                .foregroundColor(.white)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                    }
+
+                    HStack(spacing: 8) {
+                        ForEach(["online", "idle", "dnd"], id: \.self) { st in
+                            Button(action: { selectedBotStatus = st }) {
+                                Text(st.uppercased())
+                                    .font(.system(size: 11, weight: .bold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 7)
+                                    .background(selectedBotStatus == st ? Color(red: 0.92, green: 0.16, blue: 0.24) : subBgCol)
+                                    .foregroundColor(selectedBotStatus == st ? .white : textCol)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                    }
+
+                    Button(action: {
+                        Task {
+                            await store.postAction("/api/mobile/server/edit", payload: [
+                                "action": "refresh_panels"
+                            ], successMsg: "Paneles Tickets/Anuncios/Keys actualizados")
+                        }
+                    }) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.clockwise.circle.fill")
+                            Text("Actualizar Paneles de Discord (Tickets / Anuncios)")
+                        }
+                        .font(.system(size: 12.5, weight: .bold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 11)
+                        .background(subBgCol)
+                        .foregroundColor(textCol)
+                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    }
                 }
+                .padding(14)
                 .background(cardCol)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(strokeCol, lineWidth: 1))
 
-                Spacer(minLength: 98)
+                Spacer(minLength: 96)
             }
             .padding(.horizontal, 16)
             .padding(.top, 10)
         }
         .background(bgCol.ignoresSafeArea())
-        .alert("Protección DENZEL XIT", isPresented: $showProtectionSheet) {
-            Button("Cerrar", role: .cancel) {}
-        } message: {
-            Text("Licencia activa para '\(store.loggedUsername)'. Dispositivo \(SystemInfo.deviceIdentifier) (iOS \(SystemInfo.iosVersionDisplay)).")
-        }
     }
 
-    private func systemRow(icon: String, label: String, value: String, valueColor: Color) -> some View {
-        HStack(spacing: 12) {
+    private func statCard(icon: String, color: Color, title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 15))
-                .foregroundColor(.secondary)
-                .frame(width: 22)
-            Text(label)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundColor(textCol)
-            Spacer()
-            Text(value)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundColor(valueColor)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-    }
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(color)
+                .frame(width: 36, height: 36)
+                .background(color.opacity(0.16))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-    @ViewBuilder
-    private func featureCard(
-        icon: String,
-        iconColor: Color,
-        iconBg: Color,
-        title: String,
-        subtitle: String,
-        subtitleColor: Color = .secondary,
-        badgeText: String?,
-        badgeColor: Color
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top) {
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(iconColor)
-                    .frame(width: 36, height: 36)
-                    .background(iconBg)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                Spacer()
-
-                if let badge = badgeText {
-                    Text(badge)
-                        .font(.system(size: 10.5, weight: .bold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(badgeColor)
-                        .clipShape(Capsule())
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 15, weight: .bold))
                     .foregroundColor(textCol)
                 Text(subtitle)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(subtitleColor)
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

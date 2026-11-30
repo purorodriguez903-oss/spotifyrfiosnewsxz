@@ -7,81 +7,36 @@ struct SettingsSheet: View {
     var body: some View {
         NavigationView {
             List {
-                Section(header: Text("Sesión Actual")) {
-                    HStack {
-                        Text("Usuario")
-                        Spacer()
-                        Text(store.loggedUsername)
-                            .foregroundColor(.secondary)
-                    }
-                    HStack {
-                        Text("Tema Dark Neon")
-                        Spacer()
-                        Toggle("", isOn: $store.darkNeonTheme)
-                            .labelsHidden()
-                            .tint(Color(red: 0.92, green: 0.16, blue: 0.24))
-                    }
-                    HStack {
-                        Text("Modo Background")
-                        Spacer()
-                        Toggle("", isOn: $store.backgroundModeEnabled)
-                            .labelsHidden()
-                            .tint(Color(red: 0.14, green: 0.70, blue: 0.37))
-                    }
-                    HStack {
-                        Text("Ruta .31 / .3105")
-                        Spacer()
-                        Text(store.customRoutePath)
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
-                    }
-                    HStack {
-                        Text("Estado Licencia")
-                        Spacer()
-                        Text("Activa")
-                            .foregroundColor(Color(red: 0.12, green: 0.65, blue: 0.34))
-                            .fontWeight(.semibold)
+                Section(header: Text("Conexión Bot de Discord")) {
+                    TextField("URL del Bot (Railway / Host)", text: $store.botBaseUrl)
+                        .textInputAutocapitalization(.never)
+                        .disableAutocorrection(true)
+                        .font(.system(size: 13, design: .monospaced))
+                    TextField("Clave API (X-Panel-Secret)", text: $store.botSecret)
+                        .textInputAutocapitalization(.never)
+                        .disableAutocorrection(true)
+                        .font(.system(size: 13, design: .monospaced))
+                    Button("Probar y Sincronizar") {
+                        Task { await store.refreshOverview() }
                     }
                 }
 
-                Section(header: Text("DENZEL XIT • Información")) {
+                Section(header: Text("Apariencia & Sesión")) {
+                    Toggle("Tema Dark Neon", isOn: $store.darkNeonTheme)
                     HStack {
-                        Text("App")
+                        Text("Usuario")
                         Spacer()
-                        Text("DENZEL XIT iOS")
-                            .foregroundColor(.secondary)
+                        Text(store.loggedUsername).foregroundColor(.secondary)
                     }
                     HStack {
-                        Text("Versión")
+                        Text("Bot Conectado")
                         Spacer()
-                        Text(SystemInfo.appVersionLabel)
-                            .foregroundColor(.secondary)
-                    }
-                    HStack {
-                        Text("Dispositivo")
-                        Spacer()
-                        Text(SystemInfo.deviceIdentifier)
-                            .foregroundColor(.secondary)
-                    }
-                    HStack {
-                        Text("Sistema iOS")
-                        Spacer()
-                        Text(SystemInfo.iosVersionDisplay)
-                            .foregroundColor(.secondary)
+                        Text(store.isConnected ? store.botName : "Desconectado")
+                            .foregroundColor(store.isConnected ? .green : .red)
                     }
                 }
 
                 Section {
-                    Button(action: {
-                        store.runCleaner()
-                    }) {
-                        HStack {
-                            Image(systemName: "sparkles")
-                            Text("Limpiar caché de la app (\(store.cleanerStatus))")
-                        }
-                    }
-
                     Button(role: .destructive, action: {
                         dismiss()
                         store.logout()
@@ -93,7 +48,7 @@ struct SettingsSheet: View {
                     }
                 }
             }
-            .navigationTitle("Ajustes DENZEL XIT")
+            .navigationTitle("Ajustes DENZEL BOT")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {

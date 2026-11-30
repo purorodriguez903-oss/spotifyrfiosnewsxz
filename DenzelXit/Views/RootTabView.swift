@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct RootTabView: View {
     @EnvironmentObject private var store: DenzelStore
@@ -14,16 +13,15 @@ struct RootTabView: View {
                 case 0:
                     HomeView()
                 case 1:
-                    Archivos31View()
+                    RolesView()
                 case 2:
-                    FuncionesView()
+                    MembersView()
                 default:
-                    RedesView()
+                    ChannelsView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Bottom subtle fade + Floating Frosted Capsule Tab Bar
             VStack(spacing: 0) {
                 LinearGradient(
                     colors: [bgCol.opacity(0), bgCol.opacity(0.95)],
@@ -35,14 +33,14 @@ struct RootTabView: View {
 
                 HStack(spacing: 4) {
                     tabButton(index: 0, icon: "house.fill", title: "Inicio")
-                    tabButton(index: 1, icon: "folder.fill", title: "Archivos")
-                    tabButton(index: 2, icon: "slider.horizontal.3", title: "Funciones")
-                    tabButton(index: 3, icon: "globe", title: "Redes")
+                    tabButton(index: 1, icon: "tag.fill", title: "Roles")
+                    tabButton(index: 2, icon: "person.3.fill", title: "Miembros")
+                    tabButton(index: 3, icon: "number.square.fill", title: "Canales")
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .background(.ultraThinMaterial)
-                .background(isDark ? Color(red: 0.09, green: 0.10, blue: 0.14).opacity(0.85) : Color.white.opacity(0.80))
+                .background(isDark ? Color(red: 0.09, green: 0.10, blue: 0.14).opacity(0.85) : Color.white.opacity(0.82))
                 .clipShape(Capsule())
                 .overlay(
                     Capsule()
@@ -73,13 +71,9 @@ struct RootTabView: View {
             SettingsSheet()
                 .environmentObject(store)
         }
-        .fileImporter(
-            isPresented: $store.showFileImporter,
-            allowedContentTypes: [.item, .data, .content],
-            allowsMultipleSelection: true
-        ) { result in
-            if case .success(let urls) = result {
-                store.importPickedURLs(urls)
+        .task {
+            if store.isAuthenticated {
+                await store.refreshOverview()
             }
         }
     }

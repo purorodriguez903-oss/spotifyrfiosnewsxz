@@ -185,7 +185,7 @@ struct LoginView: View {
                                 .font(.system(size: 11, weight: .semibold))
                                 .foregroundColor(.secondary)
                         }
-                        Text("Compatible con \(SystemInfo.deviceIdentifier) (iOS \(UIDevice.current.systemVersion)), cargador .31 / .3105 y ejecución en Background.")
+                        Text("Control total de tu servidor de Discord conectado a DenzerBot: crear/editar roles, moderar miembros, canales, anuncios y lockdown.")
                             .font(.system(size: 12))
                             .foregroundColor(.secondary)
                     }
