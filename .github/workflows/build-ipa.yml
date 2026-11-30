@@ -1,0 +1,66 @@
+name: Build DenzelXit iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build & Archive Unsigned iOS App
+        run: |
+          xcodebuild \
+            -project DenzelXit.xcodeproj \
+            -scheme DenzelXit \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/DenzelXit.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            archive
+
+      - name: Package IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R "build/DenzelXit.xcarchive/Products/Applications/DenzelXit.app" build/ipa/Payload/
+          cd build/ipa
+          zip -r -y "../DenzelXit.ipa" Payload
+          ls -lh "../DenzelXit.ipa"
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DenzelXit-iOS-IPA
+          path: build/DenzelXit.ipa
+          retention-days: 30
+
+      - name: Publish IPA to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v1.0-ipa --yes 2>/dev/null || true
+          gh release create v1.0-ipa build/DenzelXit.ipa \
+            --title "DENZEL XIT iOS v1.0 (.ipa)" \
+            --notes "Compilacion automatica sin firma de DENZEL XIT para iOS (usuario: denzel negro)." \
+            --latest

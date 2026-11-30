@@ -1,0 +1,36 @@
+name: DenzelXit
+options:
+  bundleIdPrefix: com.denzelxit
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    PRODUCT_BUNDLE_IDENTIFIER: com.denzelxit.ios
+    PRODUCT_NAME: "DenzelXit"
+    INFOPLIST_FILE: DenzelXit/Resources/Info.plist
+    GENERATE_INFOPLIST_FILE: "NO"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: "NO"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+
+targets:
+  DenzelXit:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: DenzelXit/App
+      - path: DenzelXit/Models
+      - path: DenzelXit/Views
+      - path: DenzelXit/Resources/Assets.xcassets
+    settings:
+      base:
+        INFOPLIST_FILE: DenzelXit/Resources/Info.plist
